@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}GalAI - Backoffice{% endblock %}</title>
+    
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@400;500;600&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary: #6C63FF;
+            --primary-dark: #5A52D5;
+            --secondary: #FF6584;
+            --dark: #2A2D3A;
+            --dark-light: #3A3F54;
+            --light: #F8F9FA;
+            --gray: #8A92A6;
+            --success: #28a745;
+            --warning: #ffc107;
+            --danger: #dc3545;
+            --border-radius: 8px;
+            --shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            --transition: all 0.3s ease;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f5f7fb;
+            color: var(--dark);
+            line-height: 1.6;
+        }
+        
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+        
+        /* Layout */
+        .dashboard-container {
+            display: flex;
+            min-height: 100vh;
+        }
+        
+        /* Sidebar */
+        .sidebar {
+            width: 260px;
+            background: var(--dark);
+            color: white;
+            transition: var(--transition);
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+            z-index: 100;
+        }
+        
+        .sidebar-header {
+            padding: 24px 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .logo-icon {
+            width: 32px;
+            height: 32px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+        
+        .logo-text {
+            font-family: 'Playfair Display', serif;
+            font-size: 20px;
+            font-weight: 600;
+        }
+        
+        .sidebar-menu {
+            padding: 20px 0;
+        }
+        
+        .menu-section {
+            margin-bottom: 24px;
+        }
+        
+        .menu-title {
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            padding: 0 20px 10px;
+            color: var(--gray);
+            font-weight: 500;
+        }
+        
+        .menu-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 20px;
+            transition: var(--transition);
+            font-weight: 500;
+            color: rgba(255, 255, 255, 0.7);
+        }
+        
+        .menu-item:hover, .menu-item.active {
+            background: rgba(255, 255, 255, 0.05);
+            color: white;
+            border-left: 3px solid var(--primary);
+        }
+        
+        .menu-item i {
+            width: 20px;
+            text-align: center;
+        }
+        
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            margin-left: 260px;
+            transition: var(--transition);
+        }
+        
+        /* Topbar */
+        .topbar {
+            background: white;
+            padding: 0 30px;
+            height: 70px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: var(--shadow);
+            position: sticky;
+            top: 0;
+            z-index: 99;
+        }
+        
+        .toggle-sidebar {
+            display: none;
+            background: none;
+            border: none;
+            font-size: 20px;
+            cursor: pointer;
+            color: var(--dark);
+        }
+        
+        .search-bar {
+            display: flex;
+            align-items: center;
+            background: var(--light);
+            border-radius: 30px;
+            padding: 8px 16px;
+            width: 300px;
+        }
+        
+        .search-bar input {
+            background: transparent;
+            border: none;
+            outline: none;
+            width: 100%;
+            padding: 0 10px;
+        }
+        
+        .user-actions {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        
+        .notification-icon, .user-profile {
+            position: relative;
+            cursor: pointer;
+        }
+        
+        .notification-badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: var(--secondary);
+            color: white;
+            border-radius: 50%;
+            width: 18px;
+            height: 18px;
+            font-size: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .user-profile img {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+        
+        /* Content Area */
+        .content {
+            padding: 30px;
+        }
+        
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+        
+        .page-title {
+            font-size: 24px;
+            font-weight: 600;
+            color: var(--dark);
+        }
+        
+        .page-actions button {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: var(--border-radius);
+            font-weight: 500;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .page-actions button:hover {
+            background: var(--primary-dark);
+        }
+        
+        /* Cards */
+        .card {
+            background: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            margin-bottom: 24px;
+            overflow: hidden;
+        }
+        
+        .card-header {
+            padding: 20px 24px;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .card-title {
+            font-size: 18px;
+            font-weight: 600;
+        }
+        
+        .card-body {
+            padding: 24px;
+        }
+        
+        /* Footer */
+        .footer {
+            text-align: center;
+            padding: 20px;
+            color: var(--gray);
+            font-size: 14px;
+            border-top: 1px solid rgba(0, 0, 0, 0.05);
+        }
+        
+        /* Responsive */
+        @media (max-width: 992px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+            
+            .sidebar.active {
+                transform: translateX(0);
+            }
+            
+            .main-content {
+                margin-left: 0;
+            }
+            
+            .toggle-sidebar {
+                display: block;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .search-bar {
+                width: 200px;
+            }
+            
+            .content {
+                padding: 20px;
+            }
+        }
+        
+        @media (max-width: 576px) {
+            .topbar {
+                padding: 0 15px;
+            }
+            
+            .search-bar {
+                display: none;
+            }
+            
+            .page-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 15px;
+            }
+        }
+    </style>
+    
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <div class="logo-icon">G</div>
+                    <div class="logo-text">GalAI</div>
+                </div>
+            </div>
+            
+            <nav class="sidebar-menu">
+                <div class="menu-section">
+                    <div class="menu-title">Main</div>
+                    <a href="/dashboard" class="menu-item active">
+                        <i class="fas fa-home"></i>
+                        <span>Dashboard</span>
+                    </a>
+                    <a href="" class="menu-item">
+                        <i class="fas fa-chart-bar"></i>
+                        <span>Analytics</span>
+                    </a>
+                </div>
+                
+                <div class="menu-section">
+                    <div class="menu-title">Artwork Management</div>
+                    
+                   <a href="{% url 'backoffice_oeuvres' %}" class="menu-item">
+                        <i class="fas fa-palette"></i>
+                        <span>Generated Artworks</span>
+                    </a>
+                    <a href="/dashboard/events/" class="menu-item">
+                        <i class="fas fa-sliders-h"></i>
+                        <span>Events</span>
+                    </a>
+                    <a href="#" class="menu-item">
+                        <i class="fas fa-tags"></i>
+                        <span>Collections</span>
+                    </a>
+                </div>
+                
+                <div class="menu-section">
+                    <div class="menu-title">User Experience</div>
+                    <a href="{% url 'admin_user_list' %}" class="menu-item">
+                        <i class="fas fa-users"></i>
+                        <span>Visitors</span>
+                    </a>
+                    <a href="#" class="menu-item">
+                        <i class="fas fa-eye"></i>
+                        <span>Real-time Interactions</span>
+                    </a>
+                    <a href="#" class="menu-item">
+                        <i class="fas fa-cog"></i>
+                        <span>Customizations</span>
+                    </a>
+                    <a href="commandes" class="menu-item">
+                        <i class="fas fa-cog"></i>
+                        <span>Orders</span>
+                    </a>
+                </div>
+                
+                <div class="menu-section">
+                    <div class="menu-title">System</div>
+                    <a href="#" class="menu-item">
+                        <i class="fas fa-server"></i>
+                        <span>Performance</span>
+                    </a>
+                    <a href="#" class="menu-item">
+                        <i class="fas fa-bell"></i>
+                        <span>Notifications</span>
+                    </a>
+                    <a href="#" class="menu-item">
+                        <i class="fas fa-cog"></i>
+                        <span>Settings</span>
+                    </a>
+                </div>
+            </nav>
+        </aside>
+        
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Topbar -->
+            <header class="topbar">
+                <button class="toggle-sidebar">
+                    <i class="fas fa-bars"></i>
+                </button>
+                
+                <div class="search-bar">
+                    <i class="fas fa-search"></i>
+                    <input type="text" placeholder="Search...">
+                </div>
+                
+                <div class="user-actions">
+                    <div class="notification-icon">
+                        <i class="far fa-bell"></i>
+                        <span class="notification-badge">3</span>
+                    </div>
+                    
+                    <div class="user-profile-dropdown">
+    <div class="user-avatar" id="userDropdownTrigger">
+        <img src="https://ui-avatars.com/api/?name={{ user.prenom|urlencode }}+{{ user.nom|urlencode }}&background=6C63FF&color=fff" alt="{{ user.prenom }} {{ user.nom }}">
+        <i class="fas fa-chevron-down dropdown-arrow"></i>
+    </div>
+    <div class="dropdown-menu" id="userDropdown">
+        <div class="dropdown-header">
+            <div class="user-info">
+                <img src="https://ui-avatars.com/api/?name={{ user.prenom|urlencode }}+{{ user.nom|urlencode }}&background=6C63FF&color=fff" alt="{{ user.prenom }} {{ user.nom }}">
+                <div class="user-details">
+                    <span class="user-name">{{ user.prenom }} {{ user.nom }}</span>
+                    <span class="user-role">
+                            Administrator
+                    </span>
+                </div>
+            </div>
+        </div>
+        <div class="dropdown-divider"></div>
+        <a href="{% url 'admin_profile' %}" class="dropdown-item">
+            <i class="fas fa-user"></i>
+            <span>My Profile</span>
+        </a>
+        <a href="#" class="dropdown-item">
+            <i class="fas fa-cog"></i>
+            <span>Account Settings</span>
+        </a>
+        <a href="#" class="dropdown-item">
+            <i class="fas fa-bell"></i>
+            <span>Notifications</span>
+            <span class="badge">3</span>
+        </a>
+        <div class="dropdown-divider"></div>
+        <!-- Logout Link -->
+        <form method="POST" action="{% url 'logout' %}" class="logout-form">
+    {% csrf_token %}
+    <button type="submit" class="dropdown-item logout">
+        <i class="fas fa-sign-out-alt"></i>
+        <span>Logout</span>
+    </button>
+</form>
+    </div>
+</div>
+                </div>
+            </header>
+            <style>
+            .logout-form {
+                margin: 0;
+                padding: 0;
+                display: block;
+                width: 100%;
+            }
+
+            .logout-form button.dropdown-item {
+                background: none;
+                border: none;
+                width: 100%;
+                text-align: left;
+                padding: 12px 16px;
+                color: inherit;
+                cursor: pointer;
+                display: flex;
+                align-items: center;
+                gap: 12px;
+                font-size: 14px;
+                transition: all 0.3s ease;
+                font-family: inherit;
+            }
+
+            .logout-form button.dropdown-item:hover {
+                background-color: #f3f4f6;
+                color: #6C63FF;
+            }
+
+            .logout-form button.logout:hover {
+                color: #dc2626;
+                background-color: rgba(239, 68, 68, 0.1);
+            }
+                        </style>
+            
+            <!-- Content Area -->
+            <div class="content">
+                <div class="page-header">
+                    <h1 class="page-title">{% block page_title %}Dashboard{% endblock %}</h1>
+                </div>
+                
+                {% block content %}
+                <!-- Default content will be overridden by child templates -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Platform Overview</h3>
+                    </div>
+                    <div class="card-body">
+                        <p>Welcome to the GalAI backoffice, your AI-generated art platform.</p>
+                        <p>Use the navigation menu to manage artworks, algorithms, and user experience.</p>
+                    </div>
+                </div>
+                {% endblock %}
+            </div>
+            
+            <!-- Footer -->
+            <footer class="footer">
+                <p>GalAI Backoffice &copy; {% now "Y" %} - AI-Generated Art Platform</p>
+            </footer>
+        </main>
+    </div>
+ <style>
+    /* User Profile Dropdown Styles */
+    .user-profile-dropdown {
+        position: relative;
+    }
+    
+    .user-avatar {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        cursor: pointer;
+        padding: 8px 12px;
+        border-radius: var(--border-radius);
+        transition: var(--transition);
+    }
+    
+    .user-avatar:hover {
+        background: rgba(108, 99, 255, 0.1);
+    }
+    
+    .user-avatar img {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        object-fit: cover;
+    }
+    
+    .dropdown-arrow {
+        font-size: 12px;
+        color: var(--gray);
+        transition: var(--transition);
+    }
+    
+    .user-avatar.active .dropdown-arrow {
+        transform: rotate(180deg);
+        color: var(--primary);
+    }
+    
+    .dropdown-menu {
+        position: absolute;
+        top: 100%;
+        right: 0;
+        width: 280px;
+        background: white;
+        border-radius: var(--border-radius);
+        box-shadow: 0 10px 30px rgba(240, 236, 236, 0.15);
+        opacity: 0;
+        visibility: hidden;
+        transform: translateY(-10px);
+        transition: all 0.3s ease;
+        z-index: 1000;
+        margin-top: 8px;
+    }
+    
+    .dropdown-menu.active {
+        opacity: 1;
+        visibility: visible;
+        transform: translateY(0);
+    }
+    
+    .dropdown-header {
+        padding: 20px;
+        border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+    }
+    
+    .user-info {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+    
+    .user-info img {
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        object-fit: cover;
+    }
+    
+    .user-details {
+        display: flex;
+        flex-direction: column;
+    }
+    
+    .user-name {
+        font-weight: 600;
+        color: var(--dark);
+        margin-bottom: 4px;
+    }
+    
+    .user-role {
+        font-size: 12px;
+        color: var(--gray);
+    }
+    
+    .dropdown-divider {
+        height: 1px;
+        background: rgba(0, 0, 0, 0.05);
+        margin: 8px 0;
+    }
+    
+    .dropdown-item {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 20px;
+        color: var(--dark);
+        transition: var(--transition);
+        position: relative;
+    }
+    
+    .dropdown-item:hover {
+        background: rgba(108, 99, 255, 0.05);
+        color: var(--primary);
+    }
+    
+    .dropdown-item i {
+        width: 20px;
+        text-align: center;
+        color: var(--gray);
+    }
+    
+    .dropdown-item:hover i {
+        color: var(--primary);
+    }
+    
+    .dropdown-item .badge {
+        background: var(--secondary);
+        color: white;
+        border-radius: 12px;
+        padding: 2px 8px;
+        font-size: 11px;
+        font-weight: 500;
+        margin-left: auto;
+    }
+    
+    .dropdown-item.logout {
+        color: var(--danger);
+    }
+    
+    .dropdown-item.logout:hover {
+        background: rgba(220, 53, 69, 0.05);
+    }
+    
+    .dropdown-item.logout i {
+        color: var(--danger);
+    }
+    
+    /* Click outside to close */
+    .dropdown-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: transparent;
+        z-index: 999;
+        display: none;
+    }
+    
+    /* Responsive */
+    @media (max-width: 576px) {
+        .dropdown-menu {
+            width: 250px;
+            right: -20px;
+        }
+        
+        .user-avatar span {
+            display: none;
+        }
+    }
+</style>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const dropdownTrigger = document.getElementById('userDropdownTrigger');
+        const dropdownMenu = document.getElementById('userDropdown');
+        const dropdownOverlay = document.createElement('div');
+        
+        // Create overlay for closing dropdown when clicking outside
+        dropdownOverlay.className = 'dropdown-overlay';
+        document.body.appendChild(dropdownOverlay);
+        
+        // Toggle dropdown
+        dropdownTrigger.addEventListener('click', function(e) {
+            e.stopPropagation();
+            const isActive = dropdownMenu.classList.contains('active');
+            
+            // Close all other dropdowns
+            document.querySelectorAll('.dropdown-menu.active').forEach(menu => {
+                menu.classList.remove('active');
+            });
+            document.querySelectorAll('.user-avatar.active').forEach(avatar => {
+                avatar.classList.remove('active');
+            });
+            dropdownOverlay.style.display = 'none';
+            
+            // Toggle current dropdown
+            if (!isActive) {
+                dropdownMenu.classList.add('active');
+                dropdownTrigger.classList.add('active');
+                dropdownOverlay.style.display = 'block';
+            }
+        });
+        
+        // Close dropdown when clicking outside
+        dropdownOverlay.addEventListener('click', function() {
+            dropdownMenu.classList.remove('active');
+            dropdownTrigger.classList.remove('active');
+            dropdownOverlay.style.display = 'none';
+        });
+        
+        // Close dropdown when clicking on a dropdown item
+        dropdownMenu.addEventListener('click', function(e) {
+            if (e.target.tagName === 'A') {
+                dropdownMenu.classList.remove('active');
+                dropdownTrigger.classList.remove('active');
+                dropdownOverlay.style.display = 'none';
+                
+                // Add loading state for logout
+                if (e.target.classList.contains('logout')) {
+                    e.preventDefault();
+                    console.log('Logging out...');
+                    // Add your logout logic here
+                    // window.location.href = '/logout';
+                }
+            }
+        });
+        
+        // Close dropdown on escape key
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                dropdownMenu.classList.remove('active');
+                dropdownTrigger.classList.remove('active');
+                dropdownOverlay.style.display = 'none';
+            }
+        });
+    });
+</script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

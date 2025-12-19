@@ -1,0 +1,606 @@
+{% extends "baseFrontoffice.html" %}
+{% load static %}
+
+{% block title %}My Orders - GalAI{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Surcharger les styles pour fond blanc */
+    body {
+        background-color: white !important;
+        color: #742554 !important;
+    }
+    
+    .header {
+        background: white !important;
+        border-bottom: 1px solid #E5E7EB;
+    }
+    
+    .header.scrolled {
+        background: white !important;
+        backdrop-filter: none;
+    }
+    
+    .footer {
+        background: #F9FAFB !important;
+        color: #1F2937 !important;
+        border-top: 1px solid #E5E7EB;
+    }
+    
+    .nav-link {
+        color: #1F2937 !important;
+    }
+    
+    .nav-link:hover,
+    .nav-link.active {
+        color: #6C63FF !important;
+    }
+    
+    .nav-link::after {
+        background: #6C63FF !important;
+    }
+    
+    .btn-outline {
+        border: 2px solid #D1D5DB !important;
+        color: #943c6c !important;
+    }
+    
+    .btn-outline:hover {
+        border-color: #6C63FF !important;
+        background: rgba(108, 99, 255, 0.1) !important;
+    }
+    
+    .footer-heading {
+        color: #1F2937 !important;
+    }
+    
+    .footer-link {
+        color: #6B7280 !important;
+    }
+    
+    .footer-link:hover {
+        color: #6C63FF !important;
+    }
+    
+    .social-link {
+        background: rgba(107, 114, 128, 0.1) !important;
+        color: #6B7280 !important;
+    }
+    
+    .social-link:hover {
+        background: #6C63FF !important;
+        color: white !important;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Fonts -->
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@400;500;600;700&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+<style>
+    :root {
+        --primary: #6C63FF;
+        --primary-dark: #5A52D5;
+        --primary-light: rgba(108, 99, 255, 0.1);
+        --secondary: #FF6584;
+        --accent: #00D4AA;
+        --text-dark: #1F2937;
+        --text-light: #6B7280;
+        --border-light: #E5E7EB;
+        --background-light: #F9FAFB;
+        --gradient-primary: linear-gradient(135deg, #6C63FF, #FF6584);
+        --gradient-secondary: linear-gradient(135deg, #00D4AA, #6C63FF);
+        --border-radius: 12px;
+        --border-radius-lg: 20px;
+        --shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+        --shadow-lg: 0 20px 60px rgba(0, 0, 0, 0.15);
+        --transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    }
+
+    .background-animation {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        z-index: -1;
+        opacity: 0.05;
+    }
+
+    .floating-shape {
+        position: absolute;
+        border-radius: 50%;
+        background: var(--gradient-primary);
+        filter: blur(60px);
+        opacity: 0.3;
+        animation: float 20s infinite linear;
+    }
+
+    .shape-1 { width: 400px; height: 400px; top: -100px; left: -100px; }
+    .shape-2 { width: 300px; height: 300px; bottom: -50px; right: -50px; background: var(--gradient-secondary); animation-delay: -5s; }
+    .shape-3 { width: 200px; height: 200px; top: 50%; left: 60%; background: var(--accent); animation-delay: -10s; }
+
+    @keyframes float {
+        0%, 100% { transform: translate(0, 0) rotate(0deg); }
+        25% { transform: translate(20px, 20px) rotate(90deg); }
+        50% { transform: translate(0, 40px) rotate(180deg); }
+        75% { transform: translate(-20px, 20px) rotate(270deg); }
+    }
+
+    .main-content {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 40px 20px;
+        min-height: calc(100vh - 200px);
+    }
+
+    .page-title {
+        font-family: 'Space Grotesk', sans-serif;
+        font-size: 42px;
+        text-align: center;
+        margin-bottom: 10px;
+        background: linear-gradient(135deg, #FF6584 0%, var(--primary) 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+
+    .page-subtitle {
+        text-align: center;
+        color: var(--text-light);
+        margin-bottom: 40px;
+        font-size: 18px;
+    }
+
+    .orders-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 30px;
+        flex-wrap: wrap;
+        gap: 15px;
+    }
+
+    .orders-stats {
+        display: flex;
+        gap: 20px;
+    }
+
+    .stat-card {
+        background: white;
+        padding: 20px;
+        border-radius: var(--border-radius);
+        box-shadow: var(--shadow);
+        border: 1px solid var(--border-light);
+        min-width: 150px;
+        text-align: center;
+    }
+
+    .stat-value {
+        font-size: 28px;
+        font-weight: 700;
+        color: var(--primary);
+        margin-bottom: 5px;
+    }
+
+    .stat-label {
+        color: var(--text-light);
+        font-size: 14px;
+    }
+
+    .orders-container {
+        background: white;
+        border-radius: var(--border-radius-lg);
+        padding: 30px;
+        box-shadow: var(--shadow);
+        border: 1px solid var(--border-light);
+        margin-bottom: 40px;
+    }
+
+    .order-card {
+        background: white;
+        border-radius: var(--border-radius);
+        padding: 25px;
+        margin-bottom: 25px;
+        border: 1px solid var(--border-light);
+        transition: var(--transition);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .order-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 5px;
+        height: 100%;
+        background: var(--gradient-primary);
+    }
+
+    .order-card:hover {
+        transform: translateY(-5px);
+        box-shadow: var(--shadow-lg);
+    }
+
+    .order-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 15px;
+        flex-wrap: wrap;
+        gap: 15px;
+    }
+
+    .order-info {
+        flex: 1;
+    }
+
+    .order-id {
+        font-family: 'Space Grotesk', sans-serif;
+        font-size: 18px;
+        font-weight: 600;
+        color: var(--primary);
+        margin-bottom: 5px;
+    }
+
+    .order-client {
+        font-weight: 500;
+        color: var(--text-dark);
+        margin-bottom: 5px;
+    }
+
+    .order-date {
+        color: var(--text-light);
+        font-size: 14px;
+    }
+
+    .order-price {
+        font-weight: 700;
+        font-size: 24px;
+        color: var(--primary);
+        text-align: right;
+    }
+
+    .order-status {
+        display: inline-block;
+        padding: 6px 12px;
+        background: var(--primary-light);
+        color: var(--primary);
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+        margin-top: 10px;
+    }
+
+    .order-details {
+        margin-top: 20px;
+        padding-top: 20px;
+        border-top: 1px solid var(--border-light);
+    }
+
+    .order-details-title {
+        font-weight: 600;
+        margin-bottom: 15px;
+        color: var(--text-dark);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .oeuvres-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+        gap: 15px;
+    }
+
+    .oeuvre-card {
+        background: var(--background-light);
+        border-radius: var(--border-radius);
+        padding: 15px;
+        border: 1px solid var(--border-light);
+        transition: var(--transition);
+    }
+
+    .oeuvre-card:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--shadow);
+    }
+
+    .oeuvre-name {
+        font-weight: 500;
+        color: var(--text-dark);
+        margin-bottom: 5px;
+    }
+
+    .oeuvre-category {
+        color: var(--text-light);
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .order-actions {
+        display: flex;
+        gap: 10px;
+        margin-top: 20px;
+        justify-content: flex-end;
+    }
+
+    .btn {
+        padding: 10px 20px;
+        border-radius: 50px;
+        font-weight: 600;
+        font-size: 14px;
+        transition: var(--transition);
+        border: none;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        text-decoration: none;
+        font-family: 'Inter', sans-serif;
+    }
+
+    .btn-sm {
+        padding: 8px 16px;
+        font-size: 13px;
+    }
+
+    .btn-primary {
+        background: var(--gradient-primary);
+        color: white;
+        box-shadow: 0 5px 15px rgba(108, 99, 255, 0.3);
+    }
+
+    .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(108, 99, 255, 0.4);
+    }
+
+    .btn-outline {
+        border: 2px solid var(--border-light);
+        color: var(--text-dark);
+        background: transparent;
+    }
+
+    .btn-outline:hover {
+        border-color: var(--primary);
+        background: var(--primary-light);
+    }
+
+    .empty-orders {
+        text-align: center;
+        padding: 80px 20px;
+    }
+
+    .empty-orders-icon {
+        font-size: 100px;
+        color: var(--border-light);
+        margin-bottom: 30px;
+        opacity: 0.5;
+    }
+
+    .empty-orders-text {
+        color: var(--text-light);
+        font-size: 18px;
+        margin-bottom: 30px;
+        max-width: 500px;
+        margin-left: auto;
+        margin-right: auto;
+        line-height: 1.6;
+    }
+
+    .action-buttons {
+        display: flex;
+        justify-content: center;
+        margin-top: 30px;
+        gap: 15px;
+    }
+
+    .filters {
+        display: flex;
+        gap: 15px;
+        margin-bottom: 25px;
+        flex-wrap: wrap;
+    }
+
+    .filter-btn {
+        padding: 8px 16px;
+        background: white;
+        border: 1px solid var(--border-light);
+        border-radius: var(--border-radius);
+        color: var(--text-light);
+        cursor: pointer;
+        transition: var(--transition);
+        font-size: 14px;
+    }
+
+    .filter-btn.active {
+        background: var(--primary);
+        color: white;
+        border-color: var(--primary);
+    }
+
+    .filter-btn:hover:not(.active) {
+        border-color: var(--primary);
+        color: var(--primary);
+    }
+
+    @media (max-width: 768px) {
+        .main-content {
+            padding: 20px 15px;
+        }
+
+        .page-title {
+            font-size: 32px;
+        }
+
+        .orders-container {
+            padding: 20px;
+        }
+
+        .order-header {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .order-price {
+            align-self: flex-start;
+            text-align: left;
+        }
+
+        .orders-stats {
+            flex-direction: column;
+            width: 100%;
+        }
+
+        .stat-card {
+            width: 100%;
+        }
+
+        .oeuvres-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .order-actions {
+            justify-content: flex-start;
+            flex-wrap: wrap;
+        }
+
+        .action-buttons {
+            flex-direction: column;
+        }
+    }
+</style>
+
+<!-- Background Animation discrète -->
+<div class="background-animation">
+    <div class="floating-shape shape-1"></div>
+    <div class="floating-shape shape-2"></div>
+    <div class="floating-shape shape-3"></div>
+</div>
+
+<!-- Main Content -->
+<div class="main-content">
+    <h1 class="page-title">📦 Orders for your artworks</h1>
+    <p class="page-subtitle">Track the orders placed for your creations</p>
+
+    {% if commandes %}
+    <div class="orders-header">
+        <div class="orders-stats">
+            <div class="stat-card">
+                <div class="stat-value">{{ commandes|length }}</div>
+                <div class="stat-label">Total Orders</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value">{{ total_revenue|default:0 }} €</div>
+                <div class="stat-label">Total Revenue</div>
+            </div>
+        </div>
+        
+        <div class="filters">
+            <button class="filter-btn active">All Orders</button>
+            <button class="filter-btn">Recent</button>
+            <button class="filter-btn">High Value</button>
+        </div>
+    </div>
+
+    <div class="orders-container">
+        {% for commande in commandes %}
+        <div class="order-card">
+            <div class="order-header">
+                <div class="order-info">
+                    <div class="order-id">Order #{{ commande.id }}</div>
+                    <div class="order-client">
+                        <i class="fas fa-user" style="margin-right: 8px;"></i>
+                        {{ commande.user.nom }} {{ commande.user.prenom }}
+                    </div>
+                    <div class="order-date">
+                        <i class="far fa-calendar" style="margin-right: 8px;"></i>
+                        {{ commande.date|date:"M d, Y"|default:"Recent" }}
+                    </div>
+                    <div class="order-status">
+                        <i class="fas fa-check-circle" style="margin-right: 5px;"></i>
+                        Completed
+                    </div>
+                </div>
+                <div class="order-price">{{ commande.prixTotal }} €</div>
+            </div>
+            
+            <div class="order-details">
+                <div class="order-details-title">
+                    <i class="fas fa-palette"></i>
+                    Ordered Artworks ({{ commande.oeuvres.all|length }})
+                </div>
+                <div class="oeuvres-grid">
+                    {% for oeuvre in commande.oeuvres.all %}
+                        {% if oeuvre.auteur.idUser == request.session.user_id %}
+                        <div class="oeuvre-card">
+                            <div class="oeuvre-name">{{ oeuvre.nom }}</div>
+                            <div class="oeuvre-category">Artwork</div>
+                        </div>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+            </div>
+
+           
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-orders">
+        <div class="empty-orders-icon">
+            <i class="fas fa-box-open"></i>
+        </div>
+        <h3 style="color: var(--text-light); margin-bottom: 15px;">No orders yet</h3>
+        <p class="empty-orders-text">
+            Your artworks haven't received any orders yet. Continue promoting your work 
+            and check back later for new orders.
+        </p>
+    </div>
+    {% endif %}
+    
+    <div class="action-buttons">
+        <a href="{% url 'index' %}" class="btn btn-outline">
+            <i class="fas fa-arrow-left"></i>
+            Back to Home
+        </a>
+        {% if commandes %}
+        <button class="btn btn-primary">
+            <i class="fas fa-download"></i>
+            Export Orders
+        </button>
+        {% endif %}
+    </div>
+</div>
+
+<script>
+    // Simple filter functionality for demonstration
+    document.querySelectorAll('.filter-btn').forEach(button => {
+        button.addEventListener('click', function() {
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            this.classList.add('active');
+        });
+    });
+</script>
+<script>
+    const userId = "{{ request.session.user_id }}";
+    const socket = new WebSocket(`ws://${window.location.host}/ws/notifications/${userId}/`);
+
+    socket.onmessage = function(e) {
+        const data = JSON.parse(e.data);
+        alert("🔔 " + data.message);
+        // Tu peux aussi mettre à jour dynamiquement la liste HTML
+    };
+
+    socket.onclose = function(e) {
+        console.error('Socket fermé.');
+    };
+</script>
+
+{% endblock %}

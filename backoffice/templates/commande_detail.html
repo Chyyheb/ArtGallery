@@ -1,0 +1,627 @@
+{% extends "baseBackoffice.html" %}
+{% block title %}Détails Commande #{{ commande.idCommande }}{% endblock %}
+{% block page_title %}Details of order #{{ commande.idCommande }}{% endblock %}
+
+{% block content %}
+<div class="commande-detail-container">
+    <!-- Carte principale de la commande -->
+    <div class="commande-card">
+        <div class="commande-header">
+            <div class="commande-title-section">
+                <h1 class="commande-title">Commande #{{ commande.idCommande }}</h1>
+                <div class="commande-status">
+                    <span class="status-badge status-active">Active</span>
+                </div>
+            </div>
+            <div class="commande-actions">
+                <a href="{% url 'commandes_list' %}" class="btn btn-outline">
+                    <i class="fas fa-arrow-left"></i> Return to list
+                </a>
+            </div>
+        </div>
+
+        <!-- Informations de la commande -->
+        <div class="commande-info-grid">
+            <div class="info-card">
+                <div class="info-icon">
+                    <i class="fas fa-receipt"></i>
+                </div>
+                <div class="info-content">
+                    <h3>Order Informations </h3>
+                    <div class="info-list">
+                        <div class="info-item">
+                            <span class="info-label">Type :</span>
+                            <span class="info-value">{{ commande.typeCommande }}</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Payment method :</span>
+                            <span class="info-value badge paiement-{{ commande.modePaiement|lower }}">
+                                {{ commande.modePaiement }}
+                            </span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label"> total Price :</span>
+                            <span class="info-value price">{{ commande.prixTotal }} TND</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="info-card">
+                <div class="info-icon">
+                    <i class="fas fa-map-marker-alt"></i>
+                </div>
+                <div class="info-content">
+                    <h3>Delivery</h3>
+                    <div class="info-list">
+                        <div class="info-item">
+                            <span class="info-label">Place :</span>
+                            <span class="info-value">{{ commande.lieu }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="info-card">
+                <div class="info-icon">
+                    <i class="fas fa-user"></i>
+                </div>
+                <div class="info-content">
+                    <h3>Client</h3>
+                    <div class="info-list">
+                        <div class="info-item">
+                            <span class="info-label">Name :</span>
+                            <span class="info-value">{{ commande.user.nom }} {{ commande.user.prenom }}</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Email :</span>
+                            <span class="info-value">{{ commande.user.email|default:"Non spécifié" }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section des œuvres -->
+        <div class="oeuvres-section">
+            <div class="section-header">
+                <h2>
+Related Artworks</h2>
+                <span class="oeuvres-count">{{ oeuvres|length }} œuvre(s)</span>
+            </div>
+
+            {% if oeuvres %}
+            <div class="oeuvres-grid">
+                {% for oeuvre in oeuvres %}
+                <div class="oeuvre-card">
+                    <div class="oeuvre-preview">
+                        {% if oeuvre.media_file %}
+                            {% if oeuvre.categorie == 'image' %}
+                                <img src="{{ oeuvre.media_file.url }}" alt="{{ oeuvre.nom }}" onerror="this.style.display='none'">
+                            {% elif oeuvre.categorie == 'video' %}
+                                <div class="media-indicator video">
+                                    <i class="fas fa-play"></i>
+                                </div>
+                            {% elif oeuvre.categorie == 'musique' %}
+                                <div class="media-indicator music">
+                                    <i class="fas fa-music"></i>
+                                </div>
+                            {% endif %}
+                        {% else %}
+                            <div class="no-preview">
+                                <i class="fas fa-palette"></i>
+                            </div>
+                        {% endif %}
+                    </div>
+                    <div class="oeuvre-content">
+                        <h4 class="oeuvre-name">{{ oeuvre.nom }}</h4>
+                        <p class="oeuvre-description">{{ oeuvre.description|truncatewords:20|default:"Aucune description" }}</p>
+                        <div class="oeuvre-meta">
+                            <span class="oeuvre-price">{{ oeuvre.prix }} TND</span>
+                            <span class="oeuvre-category {{ oeuvre.categorie }}">{{ oeuvre.get_categorie_display }}</span>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="no-oeuvres">
+                <i class="fas fa-palette"></i>
+                <h3>Aucune œuvre associée</h3>
+                <p>Cette commande ne contient aucune œuvre.</p>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Actions -->
+        <div class="actions-section">
+            <div class="actions-grid">
+                <a href="{% url 'commandes_list' %}" class="btn btn-outline">
+                    <i class="fas fa-arrow-left"></i> Return to list
+                </a>
+                <div class="action-buttons">
+                    <button class="btn btn-primary">
+                        <i class="fas fa-edit"></i> Edit
+                    </button>
+                  
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+:root {
+    --primary: #6C63FF;
+    --primary-dark: #5A52D5;
+    --primary-light: rgba(108, 99, 255, 0.1);
+    --secondary: #FF6584;
+    --accent: #00D4AA;
+    --dark: #1A1D29;
+    --dark-light: #2A2D3A;
+    --light: #F8F9FA;
+    --gray: #8A92A6;
+    --success: #10B981;
+    --warning: #F59E0B;
+    --danger: #EF4444;
+    --gradient-primary: linear-gradient(135deg, #6C63FF, #FF6584);
+    --gradient-secondary: linear-gradient(135deg, #00D4AA, #6C63FF);
+    --border-radius: 12px;
+    --border-radius-lg: 20px;
+    --shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+    --shadow-lg: 0 20px 60px rgba(0, 0, 0, 0.15);
+    --transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+.commande-detail-container {
+    padding: 0;
+}
+
+/* Carte principale */
+.commande-card {
+    background: white;
+    border-radius: var(--border-radius-lg);
+    box-shadow: var(--shadow-lg);
+    overflow: hidden;
+    border: 1px solid rgba(0, 0, 0, 0.05);
+}
+
+/* En-tête */
+.commande-header {
+    padding: 30px;
+    background: linear-gradient(135deg, var(--primary), var(--secondary));
+    color: white;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.commande-title-section {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.commande-title {
+    font-size: 28px;
+    font-weight: 700;
+    margin: 0;
+    color: white;
+}
+
+.status-badge {
+    padding: 6px 16px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.status-active {
+    background: rgba(255, 255, 255, 0.2);
+    color: white;
+}
+
+/* Grille d'informations */
+.commande-info-grid {
+    padding: 30px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 24px;
+}
+
+.info-card {
+    background: var(--light);
+    border-radius: var(--border-radius);
+    padding: 24px;
+    display: flex;
+    gap: 16px;
+    transition: var(--transition);
+    border: 1px solid rgba(0, 0, 0, 0.05);
+}
+
+.info-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow);
+}
+
+.info-icon {
+    width: 50px;
+    height: 50px;
+    border-radius: 10px;
+    background: var(--gradient-primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 20px;
+    flex-shrink: 0;
+}
+
+.info-content {
+    flex: 1;
+}
+
+.info-content h3 {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--dark);
+    margin-bottom: 16px;
+}
+
+.info-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.info-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 12px;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+}
+
+.info-item:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+}
+
+.info-label {
+    font-weight: 500;
+    color: var(--gray);
+}
+
+.info-value {
+    font-weight: 600;
+    color: var(--dark);
+}
+
+.info-value.price {
+    color: var(--success);
+    font-size: 16px;
+}
+
+/* Badges */
+.badge {
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.badge.paiement-carte { background: #FEF3C7; color: #92400E; }
+.badge.paiement-espece { background: #ECFDF5; color: #065F46; }
+.badge.paiement-virement { background: #E0E7FF; color: #3730A3; }
+
+/* Section œuvres */
+.oeuvres-section {
+    padding: 0 30px 30px;
+}
+
+.section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 24px;
+    padding-bottom: 16px;
+    border-bottom: 2px solid var(--primary-light);
+}
+
+.section-header h2 {
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--dark);
+    margin: 0;
+}
+
+.oeuvres-count {
+    background: var(--primary-light);
+    color: var(--primary);
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+/* Grille des œuvres */
+.oeuvres-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 20px;
+}
+
+.oeuvre-card {
+    background: white;
+    border-radius: var(--border-radius);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+    transition: var(--transition);
+    border: 1px solid rgba(0, 0, 0, 0.05);
+}
+
+.oeuvre-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.15);
+}
+
+.oeuvre-preview {
+    height: 160px;
+    background: var(--light);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+}
+
+.oeuvre-preview img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.3s ease;
+}
+
+.oeuvre-card:hover .oeuvre-preview img {
+    transform: scale(1.05);
+}
+
+.no-preview {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, var(--primary), var(--secondary));
+    color: white;
+    font-size: 36px;
+}
+
+.media-indicator {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: rgba(0, 0, 0, 0.7);
+    color: white;
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+}
+
+.oeuvre-content {
+    padding: 20px;
+}
+
+.oeuvre-name {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--dark);
+    margin-bottom: 8px;
+    line-height: 1.3;
+}
+
+.oeuvre-description {
+    color: var(--gray);
+    font-size: 14px;
+    margin-bottom: 16px;
+    line-height: 1.5;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.oeuvre-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.oeuvre-price {
+    font-weight: 600;
+    color: var(--success);
+    font-size: 16px;
+}
+
+.oeuvre-category {
+    padding: 4px 8px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+.oeuvre-category.image { background: #e3f2fd; color: #1976d2; }
+.oeuvre-category.video { background: #fce4ec; color: #c2185b; }
+.oeuvre-category.musique { background: #f3e5f5; color: #7b1fa2; }
+.oeuvre-category.mosaique { background: #e8f5e8; color: #388e3c; }
+
+/* États vides */
+.no-oeuvres {
+    text-align: center;
+    padding: 60px 20px;
+    background: var(--light);
+    border-radius: var(--border-radius);
+    border: 2px dashed rgba(0, 0, 0, 0.1);
+}
+
+.no-oeuvres i {
+    font-size: 48px;
+    color: var(--gray);
+    margin-bottom: 16px;
+    opacity: 0.5;
+}
+
+.no-oeuvres h3 {
+    color: var(--dark);
+    margin-bottom: 8px;
+}
+
+.no-oeuvres p {
+    color: var(--gray);
+}
+
+/* Actions */
+.actions-section {
+    padding: 30px;
+    background: var(--light);
+    border-top: 1px solid rgba(0, 0, 0, 0.05);
+}
+
+.actions-grid {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+}
+
+.action-buttons {
+    display: flex;
+    gap: 12px;
+}
+
+/* Boutons */
+.btn {
+    padding: 12px 24px;
+    border-radius: 50px;
+    font-weight: 600;
+    font-size: 14px;
+    text-transform: uppercase;
+    transition: var(--transition);
+    border: none;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    text-decoration: none;
+    text-align: center;
+    justify-content: center;
+}
+
+.btn-outline {
+    background: white;
+    color: var(--dark);
+    border: 2px solid #E5E7EB;
+}
+
+.btn-outline:hover {
+    border-color: var(--primary);
+    background: var(--primary-light);
+    transform: translateY(-2px);
+}
+
+.btn-primary {
+    background: var(--gradient-primary);
+    color: white;
+    box-shadow: 0 10px 30px rgba(108, 99, 255, 0.3);
+}
+
+.btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 15px 40px rgba(108, 99, 255, 0.4);
+}
+
+.btn-danger {
+    background: var(--danger);
+    color: white;
+    box-shadow: 0 10px 30px rgba(239, 68, 68, 0.3);
+}
+
+.btn-danger:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 15px 40px rgba(239, 68, 68, 0.4);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .commande-header {
+        flex-direction: column;
+        gap: 20px;
+        align-items: flex-start;
+    }
+    
+    .commande-info-grid {
+        grid-template-columns: 1fr;
+        padding: 20px;
+    }
+    
+    .oeuvres-section {
+        padding: 0 20px 20px;
+    }
+    
+    .oeuvres-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .actions-grid {
+        flex-direction: column;
+        gap: 16px;
+    }
+    
+    .action-buttons {
+        width: 100%;
+        justify-content: stretch;
+    }
+    
+    .action-buttons .btn {
+        flex: 1;
+    }
+    
+    .section-header {
+        flex-direction: column;
+        gap: 12px;
+        align-items: flex-start;
+    }
+}
+
+@media (max-width: 480px) {
+    .commande-header {
+        padding: 20px;
+    }
+    
+    .commande-title {
+        font-size: 24px;
+    }
+    
+    .info-card {
+        flex-direction: column;
+        text-align: center;
+    }
+    
+    .info-item {
+        flex-direction: column;
+        gap: 8px;
+        align-items: flex-start;
+    }
+}
+</style>
+{% endblock %}

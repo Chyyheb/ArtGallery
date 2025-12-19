@@ -1,0 +1,1157 @@
+{% extends 'baseBackoffice.html' %}
+{% load static %}
+
+{% block content %}
+<div class="artistic-detail-container">
+    <!-- Header minimal -->
+    <nav class="breadcrumb">
+        <a href="{% url 'event:list' %}" class="breadcrumb-link">
+            <i class="fas fa-chevron-left"></i>
+            Retour aux événements
+        </a>
+    </nav>
+
+
+
+    <div class="gallery-layout">
+        <!-- Carte principale de l'événement -->
+        <main class="creative-workshop">
+            <div class="workshop-canvas">
+                <!-- En-tête de l'événement -->
+                <div class="event-header-compact">
+                    <div class="event-title-section">
+                        <h1 class="event-title">{{ event.titre }}</h1>
+                        <div class="event-meta-grid">
+                            <span class="meta-badge {{ event.type|lower }}">
+                                <i class="fas fa-{% if event.type == 'EXPOSITION' %}palette{% elif event.type == 'CONFERENCE' %}chalkboard-teacher{% else %}paint-brush{% endif %}"></i>
+                                {{ event.type }}
+                            </span>
+                            <span class="meta-badge">
+                                <i class="fas fa-calendar"></i>
+                                {{ event.date_debut|date:"d/m/Y" }}
+                            </span>
+                            <span class="meta-badge">
+                                <i class="fas fa-map-marker-alt"></i>
+                                {{ event.lieu|default:"Lieu à préciser" }}
+                            </span>
+                        </div>
+                    </div>
+                    <div class="event-actions-compact">
+                        <a href="{% url 'event:edit' event.idEvent %}" class="btn btn-edit">
+                            <i class="fas fa-edit"></i>
+                            <span>Modifier</span>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Contenu principal en grille compacte -->
+                <div class="compact-detail-grid">
+                    <!-- Ligne 1: Informations principales -->
+                    <div class="form-row">
+                        <div class="detail-card compact">
+                            <div class="card-header-compact">
+                                <h3 class="card-title-compact">
+                                    <i class="fas fa-info-circle"></i>
+                                    Informations
+                                </h3>
+                            </div>
+                            <div class="card-body-compact">
+                                <div class="info-grid-compact">
+                                    <div class="info-item-compact">
+                                        <div class="info-label-compact">
+                                            <i class="fas fa-paint-brush"></i>
+                                            Type
+                                        </div>
+                                        <div class="info-value-compact">
+                                            <span class="type-badge-compact {{ event.type|lower }}">{{ event.type }}</span>
+                                        </div>
+                                    </div>
+                                    <div class="info-item-compact">
+                                        <div class="info-label-compact">
+                                            <i class="fas fa-map-marker-alt"></i>
+                                            Lieu
+                                        </div>
+                                        <div class="info-value-compact">{{ event.lieu|default:"Non spécifié" }}</div>
+                                    </div>
+                                    <div class="info-item-compact">
+                                        <div class="info-label-compact">
+                                            <i class="fas fa-play"></i>
+                                            Début
+                                        </div>
+                                        <div class="info-value-compact">{{ event.date_debut|date:"d/m/Y" }}</div>
+                                    </div>
+                                    {% if event.date_fin %}
+                                    <div class="info-item-compact">
+                                        <div class="info-label-compact">
+                                            <i class="fas fa-flag-checkered"></i>
+                                            Fin
+                                        </div>
+                                        <div class="info-value-compact">{{ event.date_fin|date:"d/m/Y" }}</div>
+                                    </div>
+                                    {% endif %}
+                                    <div class="info-item-compact">
+                                        <div class="info-label-compact">
+                                            <i class="fas fa-clock"></i>
+                                            Durée
+                                        </div>
+                                        <div class="info-value-compact">{{ event.duree }} jour{{ event.duree|pluralize }}</div>
+                                    </div>
+                                    <div class="info-item-compact">
+                                        <div class="info-label-compact">
+                                            <i class="fas fa-user"></i>
+                                            Créateur
+                                        </div>
+                                        <div class="info-value-compact">{{ event.createur.nom }} {{ event.createur.prenom }}</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Carte Statut & Réservations -->
+                        <div class="detail-card compact">
+                            <div class="card-header-compact">
+                                <h3 class="card-title-compact">
+                                    <i class="fas fa-chart-bar"></i>
+                                    Statut & Réservations
+                                </h3>
+                            </div>
+                            <div class="card-body-compact">
+                                <div class="status-section-compact">
+                                    <!-- Jauge de remplissage -->
+                                    <div class="progress-gauge-compact">
+                                        <div class="gauge-container-compact">
+                                            <div class="gauge-background-compact"></div>
+                                            <div class="gauge-fill-compact" style="width: {% widthratio event.tickets_vendus event.nombre_tickets 100 %}%;"></div>
+                                            <div class="gauge-text-compact">
+                                                <span class="gauge-percent-compact">{% widthratio event.tickets_vendus event.nombre_tickets 100 %}%</span>
+                                                <span class="gauge-label-compact">Remplissage</span>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Chiffres -->
+                                    <div class="stats-grid-compact">
+                                        <div class="stat-item-compact">
+                                            <div class="stat-value-compact">{{ event.nombre_tickets }}</div>
+                                            <div class="stat-label-compact">Capacité</div>
+                                        </div>
+                                        <div class="stat-item-compact">
+                                            <div class="stat-value-compact">{{ event.tickets_vendus }}</div>
+                                            <div class="stat-label-compact">Réservations</div>
+                                        </div>
+                                        <div class="stat-item-compact">
+                                            <div class="stat-value-compact">{{ event.tickets_restants }}</div>
+                                            <div class="stat-label-compact">Places libres</div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Prix -->
+                                    <div class="price-section-compact">
+                                        <div class="price-display-compact">
+                                            {% if event.est_gratuit %}
+                                            <span class="price-free-compact">Gratuit</span>
+                                            {% else %}
+                                            <span class="price-amount-compact">{{ event.prix }} €</span>
+                                            {% endif %}
+                                            <span class="price-label-compact">par personne</span>
+                                        </div>
+                                    </div>
+
+                                    <!-- Statut -->
+                                    <div class="event-status-compact">
+                                        {% if event.est_complet %}
+                                        <div class="status-badge-compact status-full">
+                                            <i class="fas fa-exclamation-circle"></i>
+                                            Complet
+                                        </div>
+                                        {% elif event.est_termine %}
+                                        <div class="status-badge-compact status-ended">
+                                            <i class="fas fa-calendar-check"></i>
+                                            Terminé
+                                        </div>
+                                        {% else %}
+                                        <div class="status-badge-compact status-available">
+                                            <i class="fas fa-check-circle"></i>
+                                            Disponible
+                                        </div>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Ligne 2: Description -->
+                    {% if event.description %}
+                    <div class="form-row">
+                        <div class="detail-card compact full-width">
+                            <div class="card-header-compact">
+                                <h3 class="card-title-compact">
+                                    <i class="fas fa-file-alt"></i>
+                                    Description
+                                </h3>
+                            </div>
+                            <div class="card-body-compact">
+                                <div class="description-content-compact">
+                                    {{ event.description|linebreaks }}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <!-- Ligne 3: Œuvres -->
+                    <div class="form-row">
+                        <div class="detail-card compact full-width">
+                            <div class="card-header-compact">
+                                <h3 class="card-title-compact">
+                                    <i class="fas fa-images"></i>
+                                    Œuvres de l'événement
+                                    <span class="badge-count-compact">{{ event.oeuvres.count }}</span>
+                                </h3>
+                            </div>
+                            <div class="card-body-compact">
+                                {% if event.oeuvres.count > 0 %}
+                                <div class="artworks-grid-compact">
+                                    {% for oeuvre in event.oeuvres.all %}
+                                    <div class="artwork-item-compact">
+                                        <div class="artwork-media-compact">
+                                            {% if oeuvre.media_file and oeuvre.categorie == 'image' %}
+                                            <img src="{{ oeuvre.media_file.url }}" alt="{{ oeuvre.nom }}" class="artwork-image-compact">
+                                            {% else %}
+                                            <div class="media-placeholder-compact {{ oeuvre.categorie }}">
+                                                <i class="fas fa-{% if oeuvre.categorie == 'video' %}video{% elif oeuvre.categorie == 'musique' %}music{% else %}image{% endif %}"></i>
+                                            </div>
+                                            {% endif %}
+                                        </div>
+                                        <div class="artwork-info-compact">
+                                            <h4 class="artwork-title-compact">{{ oeuvre.nom }}</h4>
+                                            <div class="artwork-meta-compact">
+                                                <span class="artwork-type-compact {{ oeuvre.categorie }}">
+                                                    {{ oeuvre.get_categorie_display }}
+                                                </span>
+                                                <span class="artwork-author-compact">
+                                                    {{ oeuvre.auteur.nom }} {{ oeuvre.auteur.prenom }}
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    {% endfor %}
+                                </div>
+                                {% else %}
+                                <div class="empty-state-compact">
+                                    <div class="empty-icon-compact">
+                                        <i class="fas fa-easel"></i>
+                                    </div>
+                                    <h4>Aucune œuvre</h4>
+                                    <p>Cet événement ne contient pas encore d'œuvres</p>
+                                    <a href="{% url 'event:edit' event.idEvent %}" class="btn btn-primary">
+                                        <i class="fas fa-plus"></i>
+                                        Ajouter des œuvres
+                                    </a>
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Actions -->
+                <div class="workshop-actions compact">
+                    <a href="{% url 'event:edit' event.idEvent %}" class="btn btn-edit">
+                        <i class="fas fa-edit"></i>
+                        <span>Modifier l'événement</span>
+                    </a>
+                    <a href="{% url 'event:list' %}" class="btn btn-outline">
+                        <i class="fas fa-list"></i>
+                        <span>Tous les événements</span>
+                    </a>
+                    <button type="button" class="btn btn-danger delete-btn" 
+                            data-event-id="{{ event.idEvent }}" 
+                            data-event-title="{{ event.titre }}">
+                        <i class="fas fa-trash"></i>
+                        <span>Supprimer</span>
+                    </button>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+
+<!-- Modal de confirmation de suppression -->
+<div id="deleteModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3 class="modal-title">
+                <i class="fas fa-exclamation-triangle"></i>
+                Confirmer la suppression
+            </h3>
+            <button type="button" class="modal-close">&times;</button>
+        </div>
+        <div class="modal-body">
+            <div class="warning-icon">
+                <i class="fas fa-exclamation-circle"></i>
+            </div>
+            <p>Êtes-vous sûr de vouloir supprimer l'événement <strong id="eventTitle"></strong> ?</p>
+            <p class="warning-text">Cette action est irréversible et supprimera définitivement l'événement.</p>
+        </div>
+        <div class="modal-footer">
+            <form id="deleteForm" method="post">
+                {% csrf_token %}
+                <button type="button" class="btn btn-outline modal-cancel">
+                    <i class="fas fa-times"></i>
+                    Annuler
+                </button>
+                <button type="submit" class="btn btn-danger">
+                    <i class="fas fa-trash"></i>
+                    Supprimer définitivement
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Variables optimisées - Même que create event */
+    :root {
+        --primary-artist: #8B5FBF;
+        --primary-light: rgba(139, 95, 191, 0.1);
+        --primary-dark: #6B46C1;
+        --accent-warm: #FF6B6B;
+        --accent-cool: #4ECDC4;
+        --canvas: #F8F9FA;
+        --text-dark: #2D3748;
+        --text-light: #718096;
+        --shadow-art: 0 4px 16px rgba(0, 0, 0, 0.1);
+        --radius-organic: 8px;
+        --transition-art: all 0.3s ease;
+    }
+
+    /* Structure compacte */
+    .artistic-detail-container {
+        background: var(--canvas);
+        min-height: 100vh;
+        padding: 0.5rem 0;
+    }
+
+   
+ 
+  
+
+    /* Alertes compactes */
+    .creative-alerts {
+        max-width: 800px;
+        margin: 0.5rem auto;
+        padding: 0 1rem;
+    }
+
+    .alert-canvas {
+        background: white;
+        border-radius: var(--radius-organic);
+        margin-bottom: 0.5rem;
+        box-shadow: var(--shadow-art);
+        border-left: 3px solid;
+    }
+
+    .alert-canvas.success {
+        border-left-color: var(--accent-cool);
+    }
+
+    .alert-canvas.error {
+        border-left-color: var(--accent-warm);
+    }
+
+    .alert-content {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.6rem 0.8rem;
+    }
+
+    .alert-icon {
+        font-size: 0.9rem;
+    }
+
+    .alert-message p {
+        margin: 0;
+        font-size: 0.8rem;
+        font-weight: 500;
+    }
+
+    /* Layout principal compact */
+    .gallery-layout {
+        max-width: 800px;
+        margin: 0 auto;
+        padding: 0 1rem 1rem;
+    }
+
+    .workshop-canvas {
+        background: white;
+        border-radius: 12px;
+        box-shadow: var(--shadow-art);
+        overflow: hidden;
+    }
+
+    /* En-tête événement compact */
+    .event-header-compact {
+        padding: 1.5rem 1.5rem 1rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        border-bottom: 1px solid #e2e8f0;
+    }
+
+    .event-title {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: var(--text-dark);
+        margin: 0 0 0.8rem 0;
+    }
+
+    .event-meta-grid {
+        display: flex;
+        gap: 0.5rem;
+        flex-wrap: wrap;
+    }
+
+    .meta-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        padding: 0.3rem 0.6rem;
+        background: var(--primary-light);
+        color: var(--primary-artist);
+        border-radius: 20px;
+        font-size: 0.7rem;
+        font-weight: 500;
+    }
+
+    .meta-badge.exposition {
+        background: rgba(139, 95, 191, 0.1);
+        color: var(--primary-artist);
+    }
+
+    .meta-badge.conference {
+        background: rgba(255, 107, 107, 0.1);
+        color: var(--accent-warm);
+    }
+
+    .meta-badge.atelier {
+        background: rgba(78, 205, 196, 0.1);
+        color: var(--accent-cool);
+    }
+
+    .event-actions-compact {
+        flex-shrink: 0;
+    }
+
+    /* Grille détail compacte */
+    .compact-detail-grid {
+        padding: 1.5rem;
+    }
+
+    .form-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1rem;
+        margin-bottom: 1rem;
+    }
+
+    .full-width {
+        grid-column: 1 / -1;
+    }
+
+    /* Cartes compactes */
+    .detail-card.compact {
+        background: var(--canvas);
+        border-radius: var(--radius-organic);
+        border: 1px solid #e2e8f0;
+        transition: var(--transition-art);
+    }
+
+    .detail-card.compact:hover {
+        box-shadow: var(--shadow-art);
+    }
+
+    .card-header-compact {
+        padding: 0.8rem 1rem 0;
+    }
+
+    .card-title-compact {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        margin: 0;
+        font-size: 0.9rem;
+        font-weight: 600;
+        color: var(--text-dark);
+    }
+
+    .badge-count-compact {
+        background: var(--primary-artist);
+        color: white;
+        padding: 0.2rem 0.4rem;
+        border-radius: 10px;
+        font-size: 0.7rem;
+        font-weight: 600;
+        margin-left: 0.3rem;
+    }
+
+    .card-body-compact {
+        padding: 0.8rem 1rem 1rem;
+    }
+
+    /* Grille d'informations compacte */
+    .info-grid-compact {
+        display: flex;
+        flex-direction: column;
+        gap: 0.8rem;
+    }
+
+    .info-item-compact {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding-bottom: 0.8rem;
+        border-bottom: 1px solid #e2e8f0;
+    }
+
+    .info-item-compact:last-child {
+        border-bottom: none;
+        padding-bottom: 0;
+    }
+
+    .info-label-compact {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-weight: 500;
+        color: var(--text-dark);
+        font-size: 0.75rem;
+    }
+
+    .info-label-compact i {
+        color: var(--primary-artist);
+        width: 14px;
+        font-size: 0.7rem;
+    }
+
+    .info-value-compact {
+        color: var(--text-light);
+        font-weight: 400;
+        font-size: 0.75rem;
+        text-align: right;
+    }
+
+    .type-badge-compact {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.3rem;
+        padding: 0.2rem 0.5rem;
+        border-radius: 12px;
+        font-size: 0.65rem;
+        font-weight: 500;
+    }
+
+    .type-badge-compact.exposition {
+        background: rgba(139, 95, 191, 0.1);
+        color: var(--primary-artist);
+    }
+
+    .type-badge-compact.conference {
+        background: rgba(255, 107, 107, 0.1);
+        color: var(--accent-warm);
+    }
+
+    .type-badge-compact.atelier {
+        background: rgba(78, 205, 196, 0.1);
+        color: var(--accent-cool);
+    }
+
+    /* Section statut compacte */
+    .status-section-compact {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+    }
+
+    .progress-gauge-compact {
+        text-align: center;
+    }
+
+    .gauge-container-compact {
+        position: relative;
+        width: 80px;
+        height: 80px;
+        margin: 0 auto 0.5rem;
+    }
+
+    .gauge-background-compact {
+        width: 100%;
+        height: 100%;
+        background: #e2e8f0;
+        border-radius: 50%;
+    }
+
+    .gauge-fill-compact {
+        position: absolute;
+        top: 0;
+        left: 0;
+        height: 100%;
+        background: var(--primary-artist);
+        border-radius: 50%;
+        transition: width 1s ease;
+    }
+
+    .gauge-text-compact {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        text-align: center;
+    }
+
+    .gauge-percent-compact {
+        display: block;
+        font-size: 0.9rem;
+        font-weight: 700;
+        color: var(--text-dark);
+    }
+
+    .gauge-label-compact {
+        font-size: 0.6rem;
+        color: var(--text-light);
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .stats-grid-compact {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 0.5rem;
+        text-align: center;
+    }
+
+    .stat-item-compact {
+        padding: 0.6rem;
+        background: white;
+        border-radius: var(--radius-organic);
+        border: 1px solid #e2e8f0;
+    }
+
+    .stat-value-compact {
+        font-size: 1rem;
+        font-weight: 700;
+        color: var(--text-dark);
+        margin-bottom: 0.2rem;
+    }
+
+    .stat-label-compact {
+        font-size: 0.6rem;
+        color: var(--text-light);
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .price-section-compact {
+        text-align: center;
+        padding: 0.6rem;
+        background: var(--primary-light);
+        border-radius: var(--radius-organic);
+    }
+
+    .price-display-compact {
+        display: inline-block;
+    }
+
+    .price-amount-compact {
+        display: block;
+        font-size: 1.2rem;
+        font-weight: 700;
+        color: var(--primary-artist);
+        margin-bottom: 0.2rem;
+    }
+
+    .price-free-compact {
+        display: block;
+        font-size: 1rem;
+        font-weight: 700;
+        color: var(--accent-cool);
+        margin-bottom: 0.2rem;
+    }
+
+    .price-label-compact {
+        font-size: 0.65rem;
+        color: var(--text-light);
+    }
+
+    .event-status-compact {
+        text-align: center;
+    }
+
+    .status-badge-compact {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        padding: 0.5rem 0.8rem;
+        border-radius: 16px;
+        font-weight: 600;
+        font-size: 0.7rem;
+    }
+
+    .status-available {
+        background: rgba(78, 205, 196, 0.1);
+        color: var(--accent-cool);
+    }
+
+    .status-full {
+        background: rgba(255, 107, 107, 0.1);
+        color: var(--accent-warm);
+    }
+
+    .status-ended {
+        background: rgba(113, 128, 150, 0.1);
+        color: var(--text-light);
+    }
+
+    /* Description compacte */
+    .description-content-compact {
+        line-height: 1.5;
+        color: var(--text-light);
+        font-size: 0.8rem;
+    }
+
+    /* Grille des œuvres compacte */
+    .artworks-grid-compact {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+        gap: 1rem;
+    }
+
+    .artwork-item-compact {
+        background: white;
+        border-radius: var(--radius-organic);
+        overflow: hidden;
+        transition: var(--transition-art);
+        border: 1px solid #e2e8f0;
+    }
+
+    .artwork-item-compact:hover {
+        transform: translateY(-1px);
+        box-shadow: var(--shadow-art);
+    }
+
+    .artwork-media-compact {
+        height: 120px;
+        background: var(--canvas);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+    }
+
+    .artwork-image-compact {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .media-placeholder-compact {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        height: 100%;
+        color: var(--text-light);
+        font-size: 1.5rem;
+    }
+
+    .media-placeholder-compact.image {
+        color: var(--primary-artist);
+    }
+
+    .media-placeholder-compact.video {
+        color: var(--accent-warm);
+    }
+
+    .media-placeholder-compact.musique {
+        color: var(--accent-cool);
+    }
+
+    .artwork-info-compact {
+        padding: 0.8rem;
+    }
+
+    .artwork-title-compact {
+        margin: 0 0 0.4rem 0;
+        font-size: 0.8rem;
+        font-weight: 600;
+        color: var(--text-dark);
+    }
+
+    .artwork-meta-compact {
+        display: flex;
+        flex-direction: column;
+        gap: 0.2rem;
+    }
+
+    .artwork-type-compact {
+        font-size: 0.65rem;
+        color: var(--primary-artist);
+        font-weight: 500;
+    }
+
+    .artwork-type-compact.video {
+        color: var(--accent-warm);
+    }
+
+    .artwork-type-compact.musique {
+        color: var(--accent-cool);
+    }
+
+    .artwork-author-compact {
+        font-size: 0.65rem;
+        color: var(--text-light);
+    }
+
+    /* État vide compact */
+    .empty-state-compact {
+        text-align: center;
+        padding: 2rem 1rem;
+        color: var(--text-light);
+    }
+
+    .empty-icon-compact {
+        font-size: 2rem;
+        margin-bottom: 0.8rem;
+        opacity: 0.5;
+    }
+
+    .empty-state-compact h4 {
+        margin-bottom: 0.4rem;
+        color: var(--text-dark);
+        font-size: 0.9rem;
+    }
+
+    .empty-state-compact p {
+        margin-bottom: 1rem;
+        font-size: 0.8rem;
+    }
+
+    /* Actions compactes */
+    .workshop-actions.compact {
+        display: flex;
+        gap: 0.5rem;
+        justify-content: center;
+        padding: 1rem 1.5rem;
+        background: #f8f9fa;
+        border-top: 1px solid #e2e8f0;
+    }
+
+    .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        padding: 0.5rem 1rem;
+        border: none;
+        border-radius: var(--radius-organic);
+        font-weight: 600;
+        text-decoration: none;
+        cursor: pointer;
+        transition: var(--transition-art);
+        font-size: 0.8rem;
+    }
+
+    .btn-edit {
+        background: linear-gradient(135deg, var(--primary-artist), var(--primary-dark));
+        color: white;
+    }
+
+    .btn-edit:hover {
+        transform: translateY(-1px);
+    }
+
+    .btn-outline {
+        background: transparent;
+        color: var(--primary-artist);
+        border: 1.5px solid var(--primary-artist);
+    }
+
+    .btn-outline:hover {
+        background: var(--primary-light);
+    }
+
+    .btn-danger {
+        background: var(--accent-warm);
+        color: white;
+    }
+
+    .btn-danger:hover {
+        background: #ff5252;
+    }
+
+    .btn-primary {
+        background: var(--primary-artist);
+        color: white;
+    }
+
+    /* Modal (identique) */
+    .modal {
+        display: none;
+        position: fixed;
+        z-index: 1000;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0, 0, 0, 0.5);
+        backdrop-filter: blur(5px);
+    }
+
+    .modal-content {
+        background-color: white;
+        margin: 10% auto;
+        border-radius: var(--radius-organic);
+        width: 90%;
+        max-width: 400px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        animation: modalSlideIn 0.3s ease-out;
+    }
+
+    @keyframes modalSlideIn {
+        from {
+            opacity: 0;
+            transform: translateY(-50px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .modal-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 1rem 1.25rem;
+        border-bottom: 1px solid #e9ecef;
+        background: linear-gradient(135deg, var(--accent-warm), #ff5252);
+        color: white;
+        border-radius: var(--radius-organic) var(--radius-organic) 0 0;
+    }
+
+    .modal-title {
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: 1rem;
+    }
+
+    .modal-close {
+        background: none;
+        border: none;
+        font-size: 1.25rem;
+        color: white;
+        cursor: pointer;
+        padding: 0;
+        width: 25px;
+        height: 25px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+        transition: var(--transition-art);
+    }
+
+    .modal-close:hover {
+        background: rgba(255, 255, 255, 0.2);
+    }
+
+    .modal-body {
+        padding: 1.5rem;
+        text-align: center;
+    }
+
+    .warning-icon {
+        font-size: 2.5rem;
+        color: var(--accent-warm);
+        margin-bottom: 0.8rem;
+    }
+
+    .warning-text {
+        color: var(--text-light);
+        font-size: 0.8rem;
+        margin-top: 0.4rem;
+    }
+
+    .modal-footer {
+        padding: 1rem 1.25rem;
+        border-top: 1px solid #e9ecef;
+        display: flex;
+        justify-content: flex-end;
+        gap: 0.8rem;
+    }
+
+    #deleteForm {
+        display: flex;
+        gap: 0.8rem;
+        width: 100%;
+        justify-content: flex-end;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+        .form-row {
+            grid-template-columns: 1fr;
+            gap: 0.8rem;
+        }
+        
+        .event-header-compact {
+            flex-direction: column;
+            gap: 1rem;
+        }
+        
+        .event-actions-compact {
+            width: 100%;
+        }
+        
+        .artworks-grid-compact {
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+        }
+        
+        .workshop-actions.compact {
+            flex-direction: column;
+        }
+        
+        .modal-content {
+            margin: 5% auto;
+            width: 95%;
+        }
+        
+        .modal-footer {
+            flex-direction: column;
+        }
+        
+        #deleteForm {
+            flex-direction: column;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .gallery-layout {
+            padding: 0 0.5rem 0.5rem;
+        }
+        
+      
+        
+        .creative-alerts {
+            padding: 0 0.5rem;
+        }
+        
+        .compact-detail-grid {
+            padding: 1rem;
+        }
+        
+        .form-row {
+            gap: 0.6rem;
+            margin-bottom: 0.8rem;
+        }
+        
+        .artworks-grid-compact {
+            grid-template-columns: 1fr;
+        }
+        
+        .event-meta-grid {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+    }
+</style>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Modal de suppression
+        const deleteButtons = document.querySelectorAll('.delete-btn');
+        const modal = document.getElementById('deleteModal');
+        const eventTitle = document.getElementById('eventTitle');
+        const deleteForm = document.getElementById('deleteForm');
+        const closeButton = document.querySelector('.modal-close');
+        const cancelButton = document.querySelector('.modal-cancel');
+
+        // Ouvrir la modal de suppression
+        deleteButtons.forEach(button => {
+            button.addEventListener('click', function() {
+                const eventId = this.getAttribute('data-event-id');
+                const eventTitleText = this.getAttribute('data-event-title');
+                
+                eventTitle.textContent = `"${eventTitleText}"`;
+                deleteForm.action = `{% url 'event:delete' 0 %}`.replace('0', eventId);
+                
+                modal.style.display = 'block';
+                document.body.style.overflow = 'hidden';
+            });
+        });
+
+        // Fermer la modal
+        function closeModal() {
+            modal.style.display = 'none';
+            document.body.style.overflow = 'auto';
+        }
+
+        closeButton.addEventListener('click', closeModal);
+        cancelButton.addEventListener('click', closeModal);
+
+        // Fermer en cliquant en dehors de la modal
+        window.addEventListener('click', function(event) {
+            if (event.target === modal) {
+                closeModal();
+            }
+        });
+
+        // Fermer avec la touche Escape
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Escape' && modal.style.display === 'block') {
+                closeModal();
+            }
+        });
+
+        // Animation de suppression
+        deleteForm.addEventListener('submit', function(e) {
+            const submitButton = this.querySelector('button[type="submit"]');
+            const originalText = submitButton.innerHTML;
+            
+            submitButton.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Suppression...';
+            submitButton.disabled = true;
+        });
+
+        // Fermer les alertes
+        document.querySelectorAll('.alert-close').forEach(button => {
+            button.addEventListener('click', function() {
+                this.closest('.alert').style.display = 'none';
+            });
+        });
+
+        // Animation de la jauge
+        const gaugeFill = document.querySelector('.gauge-fill-compact');
+        if (gaugeFill) {
+            setTimeout(() => {
+                gaugeFill.style.width = gaugeFill.style.width;
+            }, 100);
+        }
+
+        // Animation des cartes
+        const cards = document.querySelectorAll('.detail-card.compact');
+        cards.forEach((card, index) => {
+            card.style.opacity = '0';
+            card.style.transform = 'translateY(10px)';
+            
+            setTimeout(() => {
+                card.style.transition = 'opacity 0.4s ease, transform 0.4s ease';
+                card.style.opacity = '1';
+                card.style.transform = 'translateY(0)';
+            }, index * 100);
+        });
+    });
+</script>
+{% endblock %}

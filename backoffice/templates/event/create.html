@@ -1,0 +1,763 @@
+{% extends 'baseBackoffice.html' %}
+{% block content %}
+<div class="artistic-create-container">
+    <!-- Header minimal -->
+    <nav class="breadcrumb">
+        <a href="{% url 'event:list' %}" class="breadcrumb-link">
+            <i class="fas fa-chevron-left"></i>
+            Retour aux événements
+        </a>
+    </nav>
+     
+  
+
+
+    <div class="gallery-layout">
+        <!-- Formulaire unique dans une seule carte -->
+        <main class="creative-workshop">
+            <div class="workshop-canvas">
+                <form method="post" enctype="multipart/form-data" class="creative-form">
+                    {% csrf_token %}
+                    
+                    <!-- Grille compacte pour tous les champs -->
+                    <div class="compact-form-grid">
+                        <!-- Ligne 1: Titre et Type -->
+                        <div class="form-row">
+                            <div class="creative-field compact">
+                                <label for="{{ form.titre.id_for_label }}" class="field-label">
+                                    <span>Titre Créatif *</span>
+                                </label>
+                                <div class="field-easel">
+                                    {{ form.titre }}
+                                    <i class="fas fa-heading field-icon"></i>
+                                </div>
+                                {% if form.titre.errors %}
+                                <div class="error-stroke">
+                                    <i class="fas fa-exclamation-circle"></i>
+                                    {{ form.titre.errors.0 }}
+                                </div>
+                                {% endif %}
+                            </div>
+
+                            <div class="creative-field compact">
+                                <label for="{{ form.type.id_for_label }}" class="field-label">
+                                    <span>Type d'Événement *</span>
+                                </label>
+                                <div class="field-easel">
+                                    {{ form.type }}
+                                    <i class="fas fa-tag field-icon"></i>
+                                </div>
+                                {% if form.type.errors %}
+                                <div class="error-stroke">
+                                    <i class="fas fa-exclamation-circle"></i>
+                                    {{ form.type.errors.0 }}
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <!-- Ligne 2: Dates -->
+                        <div class="form-row">
+                            <div class="creative-field compact">
+                                <label for="{{ form.date_debut.id_for_label }}" class="field-label">
+                                    <span>Date de Début *</span>
+                                </label>
+                                <div class="field-easel">
+                                    {{ form.date_debut }}
+                                    <i class="fas fa-play field-icon"></i>
+                                </div>
+                                {% if form.date_debut.errors %}
+                                <div class="error-stroke">
+                                    <i class="fas fa-exclamation-circle"></i>
+                                    {{ form.date_debut.errors.0 }}
+                                </div>
+                                {% endif %}
+                            </div>
+
+                            <div class="creative-field compact">
+                                <label for="{{ form.date_fin.id_for_label }}" class="field-label">
+                                    <span>Date de Fin</span>
+                                </label>
+                                <div class="field-easel">
+                                    {{ form.date_fin }}
+                                    <i class="fas fa-flag-checkered field-icon"></i>
+                                </div>
+                                {% if form.date_fin.errors %}
+                                <div class="error-stroke">
+                                    <i class="fas fa-exclamation-circle"></i>
+                                    {{ form.date_fin.errors.0 }}
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <!-- Ligne 3: Prix et Capacité -->
+                        <div class="form-row">
+                            <div class="creative-field compact">
+                                <label for="{{ form.prix.id_for_label }}" class="field-label">
+                                    <span>Prix *</span>
+                                </label>
+                                <div class="field-easel">
+                                    {{ form.prix }}
+                                    <i class="fas fa-euro-sign field-icon"></i>
+                                </div>
+                                <small class="creative-help">0 pour exposition libre</small>
+                                {% if form.prix.errors %}
+                                <div class="error-stroke">
+                                    <i class="fas fa-exclamation-circle"></i>
+                                    {{ form.prix.errors.0 }}
+                                </div>
+                                {% endif %}
+                            </div>
+
+                            <div class="creative-field compact">
+                                <label for="{{ form.nombre_tickets.id_for_label }}" class="field-label">
+                                    <span>Capacité *</span>
+                                </label>
+                                <div class="field-easel">
+                                    {{ form.nombre_tickets }}
+                                    <i class="fas fa-users field-icon"></i>
+                                </div>
+                                <small class="creative-help">Participants max</small>
+                                {% if form.nombre_tickets.errors %}
+                                <div class="error-stroke">
+                                    <i class="fas fa-exclamation-circle"></i>
+                                    {{ form.nombre_tickets.errors.0 }}
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <!-- Ligne 4: Lieu -->
+                        <div class="form-row">
+                            <div class="creative-field compact full-width">
+                                <label for="{{ form.lieu.id_for_label }}" class="field-label">
+                                    <span>Lieu</span>
+                                </label>
+                                <div class="field-easel">
+                                    {{ form.lieu }}
+                                    <i class="fas fa-map-marker-alt field-icon"></i>
+                                </div>
+                                {% if form.lieu.errors %}
+                                <div class="error-stroke">
+                                    <i class="fas fa-exclamation-circle"></i>
+                                    {{ form.lieu.errors.0 }}
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <!-- Ligne 5: Description -->
+                        <div class="form-row">
+                            <div class="creative-field compact full-width">
+                                <label for="{{ form.description.id_for_label }}" class="field-label">
+                                    <span>Description</span>
+                                </label>
+                                <div class="field-canvas compact-textarea">
+                                    {{ form.description }}
+                                    <i class="fas fa-quote-left canvas-icon"></i>
+                                </div>
+                                {% if form.description.errors %}
+                                <div class="error-stroke">
+                                    <i class="fas fa-exclamation-circle"></i>
+                                    {{ form.description.errors.0 }}
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <!-- Ligne 6: Sélection des œuvres -->
+                        <div class="form-row">
+                            <div class="creative-field compact full-width">
+                                <label class="field-label">
+                                    <span>Méthode de Sélection *</span>
+                                </label>
+                                <div class="selection-method-gallery compact-horizontal">
+                                    {% for value, label in form.selection_method.field.choices %}
+                                    <div class="method-card compact">
+                                        <input type="radio" 
+                                               name="{{ form.selection_method.name }}" 
+                                               value="{{ value }}" 
+                                               id="id_selection_method_{{ forloop.counter0 }}"
+                                               class="method-radio"
+                                               {% if form.selection_method.value == value %}checked{% endif %}>
+                                        <label for="id_selection_method_{{ forloop.counter0 }}" class="method-label">
+                                            <div class="method-icon">
+                                                {% if value == 'manual' %}
+                                                <i class="fas fa-hand-pointer"></i>
+                                                {% else %}
+                                                <i class="fas fa-magic"></i>
+                                                {% endif %}
+                                            </div>
+                                            <div class="method-content">
+                                                <div class="method-title">
+                                                    {{ label }}
+                                                </div>
+                                            </div>
+                                        </label>
+                                    </div>
+                                    {% endfor %}
+                                </div>
+                                {% if form.selection_method.errors %}
+                                <div class="error-stroke">
+                                    <i class="fas fa-exclamation-circle"></i>
+                                    {{ form.selection_method.errors.0 }}
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <!-- Sections conditionnelles -->
+                        <div class="form-row">
+                            <!-- Section Sélection Manuelle -->
+                            <div id="manual-selection-field" class="selection-field full-width">
+                                <div class="creative-field compact">
+                                    <label for="{{ form.oeuvres.id_for_label }}" class="field-label">
+                                        <span>Œuvres Sélectionnées</span>
+                                    </label>
+                                    <div class="field-gallery">
+                                        {{ form.oeuvres }}
+                                        <i class="fas fa-chevron-down gallery-icon"></i>
+                                    </div>
+                                    {% if form.oeuvres.errors %}
+                                    <div class="error-stroke">
+                                        <i class="fas fa-exclamation-circle"></i>
+                                        {{ form.oeuvres.errors.0 }}
+                                    </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+
+                            <!-- Section IA -->
+                            <div id="ai-selection-field" class="selection-field full-width" style="display: none;">
+                                <div class="ai-inspiration compact">
+                                    <div class="inspiration-header">
+                                        <div class="inspiration-icon">
+                                            <i class="fas fa-brain"></i>
+                                        </div>
+                                        <div class="inspiration-content">
+                                            <p>L'IA suggérera les œuvres les plus pertinentes</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Actions -->
+                    <div class="workshop-actions compact">
+                        <button type="submit" class="btn btn-create">
+                            <i class="fas fa-plus-circle"></i>
+                            <span>Créer l'Événement</span>
+                        </button>
+                        <a href="{% url 'event:list' %}" class="btn btn-cancel">
+                            <i class="fas fa-times"></i>
+                            <span>Annuler</span>
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </main>
+    </div>
+</div>
+
+<style>
+    /* Variables optimisées */
+    :root {
+        --primary-artist: #8B5FBF;
+        --primary-light: rgba(139, 95, 191, 0.1);
+        --primary-dark: #6B46C1;
+        --accent-warm: #FF6B6B;
+        --accent-cool: #4ECDC4;
+        --canvas: #F8F9FA;
+        --text-dark: #2D3748;
+        --text-light: #718096;
+        --shadow-art: 0 4px 16px rgba(0, 0, 0, 0.1);
+        --radius-organic: 8px;
+        --transition-art: all 0.3s ease;
+    }
+
+    /* Structure compacte */
+    .artistic-create-container {
+        background: var(--canvas);
+        min-height: 100vh;
+        padding: 0.5rem 0;
+    }
+
+    /* Header minimal */
+    .creative-header {
+        padding: 0.5rem 0;
+        background: linear-gradient(135deg, var(--primary-artist) 0%, var(--primary-dark) 100%);
+    }
+
+    .header-masterpiece {
+        max-width: 800px;
+        margin: 0 auto;
+        padding: 0 1rem;
+    }
+
+    .nav-brush {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.4rem 0.8rem;
+        background: linear-gradient(135deg, #8B5FBF, #6B46C1);
+        color: white;
+        text-decoration: none;
+        border-radius: var(--radius-organic);
+        font-size: 0.8rem;
+        transition: var(--transition-art);
+    }
+
+ 
+.nav-brush:hover {
+    background: linear-gradient(135deg, #7a4fa8, #5d3aa3);
+    transform: translateX(-3px);
+}
+
+    /* Alertes compactes */
+    .creative-alerts {
+        max-width: 800px;
+        margin: 0.5rem auto;
+        padding: 0 1rem;
+    }
+
+    .alert-canvas {
+        background: white;
+        border-radius: var(--radius-organic);
+        margin-bottom: 0.5rem;
+        box-shadow: var(--shadow-art);
+        border-left: 3px solid;
+    }
+
+    .alert-canvas.success {
+        border-left-color: var(--accent-cool);
+    }
+
+    .alert-canvas.error {
+        border-left-color: var(--accent-warm);
+    }
+
+    .alert-content {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.6rem 0.8rem;
+    }
+
+    .alert-icon {
+        font-size: 0.9rem;
+    }
+
+    .alert-message p {
+        margin: 0;
+        font-size: 0.8rem;
+        font-weight: 500;
+    }
+
+    /* Layout principal compact */
+    .gallery-layout {
+        max-width: 800px;
+        margin: 0 auto;
+        padding: 0 1rem 1rem;
+    }
+
+    .workshop-canvas {
+        background: white;
+        border-radius: 12px;
+        box-shadow: var(--shadow-art);
+        overflow: hidden;
+    }
+
+    /* Grille de formulaire compacte */
+    .compact-form-grid {
+        padding: 1.5rem;
+    }
+
+    .form-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1rem;
+        margin-bottom: 1rem;
+    }
+
+    .form-row:last-child {
+        margin-bottom: 0;
+    }
+
+    .full-width {
+        grid-column: 1 / -1;
+    }
+
+    /* Champs compacts */
+    .creative-field.compact {
+        margin-bottom: 0;
+    }
+
+    .field-label {
+        display: block;
+        margin-bottom: 0.3rem;
+        font-weight: 600;
+        color: var(--text-dark);
+        font-size: 0.75rem;
+    }
+
+    .field-easel,
+    .field-canvas,
+    .field-gallery {
+        position: relative;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    input[type="date"],
+    select,
+    textarea {
+        width: 100%;
+        padding: 0.5rem 0.5rem 0.5rem 2rem;
+        border: 1.5px solid #e2e8f0;
+        border-radius: var(--radius-organic);
+        font-family: 'Inter', sans-serif;
+        font-size: 0.8rem;
+        transition: var(--transition-art);
+        background: white;
+    }
+
+    .compact-textarea textarea {
+        min-height: 60px;
+        resize: vertical;
+        padding-top: 0.5rem;
+        line-height: 1.3;
+    }
+
+    select {
+        appearance: none;
+    }
+
+    .field-icon,
+    .canvas-icon,
+    .gallery-icon {
+        position: absolute;
+        left: 0.6rem;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--primary-artist);
+        font-size: 0.8rem;
+    }
+
+    .canvas-icon {
+        top: 0.6rem;
+        transform: none;
+    }
+
+    .gallery-icon {
+        right: 0.6rem;
+        left: auto;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+        outline: none;
+        border-color: var(--primary-artist);
+        box-shadow: 0 0 0 2px rgba(139, 95, 191, 0.1);
+    }
+
+    .creative-help {
+        color: var(--text-light);
+        font-size: 0.65rem;
+        margin-top: 0.2rem;
+        display: block;
+    }
+
+    .error-stroke {
+        color: var(--accent-warm);
+        font-size: 0.65rem;
+        margin-top: 0.2rem;
+        display: flex;
+        align-items: center;
+        gap: 0.2rem;
+    }
+
+    /* Sélection méthode horizontale */
+    .selection-method-gallery.compact-horizontal {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.5rem;
+    }
+
+    .method-card.compact {
+        margin: 0;
+    }
+
+    .method-radio {
+        position: absolute;
+        opacity: 0;
+    }
+
+    .method-label {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.6rem;
+        background: white;
+        border: 1.5px solid #e2e8f0;
+        border-radius: var(--radius-organic);
+        cursor: pointer;
+        transition: var(--transition-art);
+        text-align: center;
+        justify-content: center;
+    }
+
+    .method-radio:checked + .method-label {
+        border-color: var(--primary-artist);
+        background: var(--primary-light);
+    }
+
+    .method-icon {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 24px;
+        height: 24px;
+        background: linear-gradient(135deg, var(--primary-artist), var(--primary-dark));
+        color: white;
+        border-radius: 6px;
+        font-size: 0.7rem;
+    }
+
+    .method-content {
+        flex: 1;
+    }
+
+    .method-title {
+        font-weight: 600;
+        color: var(--text-dark);
+        font-size: 0.75rem;
+    }
+
+    /* Section IA compacte */
+    .ai-inspiration.compact {
+        padding: 0.6rem;
+        background: linear-gradient(135deg, rgba(78, 205, 196, 0.1) 0%, transparent 100%);
+        border-radius: var(--radius-organic);
+        border: 1px solid rgba(78, 205, 196, 0.3);
+    }
+
+    .inspiration-header {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .inspiration-icon {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 24px;
+        height: 24px;
+        background: linear-gradient(135deg, var(--accent-cool), #26a69a);
+        color: white;
+        border-radius: 6px;
+        font-size: 0.7rem;
+    }
+
+    .inspiration-content p {
+        margin: 0;
+        color: var(--text-light);
+        font-size: 0.7rem;
+    }
+
+    /* Actions compactes */
+    .workshop-actions.compact {
+        display: flex;
+        gap: 0.5rem;
+        justify-content: center;
+        padding: 1rem 1.5rem;
+        background: #f8f9fa;
+        border-top: 1px solid #e2e8f0;
+    }
+
+    .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        padding: 0.5rem 1rem;
+        border: none;
+        border-radius: var(--radius-organic);
+        font-weight: 600;
+        text-decoration: none;
+        cursor: pointer;
+        transition: var(--transition-art);
+        font-size: 0.8rem;
+    }
+
+    .btn-create {
+        background: linear-gradient(135deg, var(--primary-artist), var(--primary-dark));
+        color: white;
+    }
+
+    .btn-create:hover {
+        transform: translateY(-1px);
+    }
+
+    .btn-cancel {
+        background: transparent;
+        color: var(--primary-artist);
+        border: 1.5px solid var(--primary-artist);
+    }
+
+    .btn-cancel:hover {
+        background: var(--primary-light);
+    }
+
+    /* Animations pour les sections conditionnelles */
+    .selection-field {
+        animation: slideDown 0.2s ease-out;
+    }
+
+    @keyframes slideDown {
+        from {
+            opacity: 0;
+            transform: translateY(-3px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+        .form-row {
+            grid-template-columns: 1fr;
+            gap: 0.8rem;
+        }
+        
+        .selection-method-gallery.compact-horizontal {
+            grid-template-columns: 1fr;
+        }
+        
+        .compact-form-grid {
+            padding: 1rem;
+        }
+        
+        .workshop-actions.compact {
+            flex-direction: column;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .gallery-layout {
+            padding: 0 0.5rem 0.5rem;
+        }
+        
+        .header-masterpiece {
+            padding: 0 0.5rem;
+        }
+        
+        .creative-alerts {
+            padding: 0 0.5rem;
+        }
+        
+        .compact-form-grid {
+            padding: 0.8rem;
+        }
+        
+        .form-row {
+            gap: 0.6rem;
+            margin-bottom: 0.8rem;
+        }
+    }
+</style>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Gestion de l'affichage conditionnel pour la méthode de sélection
+        const selectionRadios = document.querySelectorAll('input[name="selection_method"]');
+        const manualSelectionField = document.getElementById('manual-selection-field');
+        const aiSelectionField = document.getElementById('ai-selection-field');
+        
+        function toggleSelectionFields() {
+            const selectedValue = document.querySelector('input[name="selection_method"]:checked').value;
+            
+            if (selectedValue === 'manual') {
+                manualSelectionField.style.display = 'block';
+                aiSelectionField.style.display = 'none';
+            } else {
+                manualSelectionField.style.display = 'none';
+                aiSelectionField.style.display = 'block';
+            }
+        }
+        
+        selectionRadios.forEach(radio => {
+            radio.addEventListener('change', toggleSelectionFields);
+        });
+        
+        // Initialiser l'état
+        toggleSelectionFields();
+
+        // Validation améliorée du formulaire
+        const form = document.querySelector('.creative-form');
+        form.addEventListener('submit', function(e) {
+            let hasErrors = false;
+            
+            // Vérifier qu'une méthode est sélectionnée
+            const selectedMethod = document.querySelector('input[name="selection_method"]:checked');
+            if (!selectedMethod) {
+                e.preventDefault();
+                // Mettre en évidence les cartes de méthode
+                const methodCards = document.querySelectorAll('.method-card');
+                methodCards.forEach(card => {
+                    card.style.borderColor = 'var(--accent-warm)';
+                });
+                hasErrors = true;
+            }
+
+            // Validation côté client pour les dates
+            const dateDebut = document.querySelector('#id_date_debut');
+            const dateFin = document.querySelector('#id_date_fin');
+            
+            if (dateDebut && dateFin && dateDebut.value && dateFin.value) {
+                const debut = new Date(dateDebut.value);
+                const fin = new Date(dateFin.value);
+                
+                if (fin < debut) {
+                    e.preventDefault();
+                    dateFin.style.borderColor = 'var(--accent-warm)';
+                    hasErrors = true;
+                }
+            }
+
+            // Validation pour le prix
+            const prix = document.querySelector('#id_prix');
+            if (prix && prix.value && parseFloat(prix.value) < 0) {
+                e.preventDefault();
+                prix.style.borderColor = 'var(--accent-warm)';
+                hasErrors = true;
+            }
+
+            // Validation pour le nombre de tickets
+            const nombreTickets = document.querySelector('#id_nombre_tickets');
+            if (nombreTickets && nombreTickets.value && parseInt(nombreTickets.value) < 1) {
+                e.preventDefault();
+                nombreTickets.style.borderColor = 'var(--accent-warm)';
+                hasErrors = true;
+            }
+
+            if (hasErrors) {
+                // Scroll vers le haut du formulaire en cas d'erreur
+                form.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        });
+
+        // Réinitialiser les styles d'erreur quand l'utilisateur corrige
+        const inputs = document.querySelectorAll('input, select, textarea');
+        inputs.forEach(input => {
+            input.addEventListener('input', function() {
+                this.style.borderColor = '';
+            });
+        });
+    });
+</script>
+{% endblock %}

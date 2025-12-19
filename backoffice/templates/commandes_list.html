@@ -1,0 +1,675 @@
+{% extends "baseBackoffice.html" %}
+
+{% block title %}GalAI - Commandes Management{% endblock %}
+
+{% block page_title %}Management Orders{% endblock %}
+
+{% block content %}
+<div class="commandes-management">
+    <!-- Header avec statistiques -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-box"></i>
+            </div>
+            <div class="stat-content">
+                <div class="stat-number">{{ total_commandes }}</div>
+                <div class="stat-label">Total Orders</div>
+            </div>
+        </div>
+        
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-palette"></i>
+            </div>
+            <div class="stat-content">
+                <div class="stat-number">{{ total_oeuvres }}</div>
+                <div class="stat-label">Artwork sold</div>
+            </div>
+        </div>
+        
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-money-bill-wave"></i>
+            </div>
+            <div class="stat-content">
+                <div class="stat-number">{{ revenue_total }} TND</div>
+                <div class="stat-label">Total Revenue</div>
+            </div>
+        </div>
+        
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-chart-line"></i>
+            </div>
+            <div class="stat-content">
+                <div class="stat-number">{{ commandes_mois }}</div>
+                <a href="/dashboard/ventes/prediction/" class="stat-label">Analyse IA</a>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- Filtres -->
+    <div class="filters-section">
+        <div class="filters-grid">
+            <div class="filter-group">
+                <label>Type of order</label>
+                <select id="typeFilter">
+                    <option value="">All types</option>
+                    <option value="en_ligne">En ligne</option>
+                    <option value="physique">Physique</option>
+                </select>
+            </div>
+            
+            <div class="filter-group">
+                <label>Method payment</label>
+                <select id="paiementFilter">
+                    <option value="">All methods</option>
+                    <option value="carte">Carte</option>
+                    <option value="espece">Espèce</option>
+                    <option value="virement">Virement</option>
+                </select>
+            </div>
+            
+           
+        </div>
+    </div>
+
+    <!-- Liste des commandes par œuvre -->
+    <div class="commandes-container">
+        {% for oeuvre in oeuvres %}
+        <div class="oeuvre-card">
+            <div class="oeuvre-header">
+                <div class="oeuvre-info">
+                    <h3 class="oeuvre-title">{{ oeuvre.nom }}</h3>
+                    <div class="oeuvre-meta">
+                        <span class="price-tag">{{ oeuvre.prix }} TND</span>
+                        <span class="commandes-count">{{ oeuvre.commandes.count }} commande(s)</span>
+                    </div>
+                </div>
+                <div class="oeuvre-actions">
+                    <button class="btn-icon toggle-commandes" title="Afficher/Masquer les commandes">
+                        <i class="fas fa-chevron-down"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="commandes-list" style="display: none;">
+                {% if oeuvre.commandes.all %}
+                <div class="table-container">
+                    <table class="commandes-table">
+                        <thead>
+                            <tr>
+                                <th>ID Commande</th>
+                                <th>ArtWork</th>
+                                <th>Type</th>
+                                <th>Payment</th>
+                                <th>Place</th>
+                                <th> Total Price</th>
+                               
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for commande in oeuvre.commandes.all %}
+                            <tr class="commande-row">
+                                <td>
+                                    <span class="commande-id">#{{ commande.idCommande }}</span>
+                                </td>
+                                <td>
+                                    <div class="oeuvre-info-cell">
+                                        <div class="oeuvre-name">{{ oeuvre.nom }}</div>
+                                       
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="badge type-{{ commande.typeCommande|lower|slugify }}">
+                                        {{ commande.typeCommande }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <span class="badge paiement-{{ commande.modePaiement|lower|slugify }}">
+                                        {{ commande.modePaiement }}
+                                    </span>
+                                </td>
+                                <td class="commande-lieu">{{ commande.lieu|default:"-" }}</td>
+                                <td class="commande-prix">{{ commande.prixTotal }} TND</td>
+                                <td>
+                                    <div class="action-buttons">
+                                        <a href="{% url 'commande_detail' commande.idCommande %}" class="btn-icon btn-view" title="Voir détails">
+    <i class="fas fa-eye"></i>
+</a>
+                                        
+<form action="{% url 'supprimer_commande' commande.idCommande %}" method="post" style="display:inline;">
+    {% csrf_token %}
+    <button type="submit" class="btn-icon btn-delete" title="Supprimer" onclick="return confirm('Voulez-vous vraiment supprimer cette commande ?');">
+        <i class="fas fa-trash"></i>
+    </button>
+</form>
+
+
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="no-commandes">
+                    <i class="fas fa-box-open"></i>
+                    <p>Aucune commande pour cette œuvre</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        {% empty %}
+        <div class="no-oeuvres">
+            <i class="fas fa-palette"></i>
+            <h3>Aucune œuvre trouvée</h3>
+            <p>Aucune commande n'a été passée pour le moment.</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<style>
+:root {
+    --primary: #6C63FF;
+    --primary-dark: #5A52D5;
+    --primary-light: rgba(108, 99, 255, 0.1);
+    --secondary: #FF6584;
+    --accent: #00D4AA;
+    --dark: #1A1D29;
+    --dark-light: #2A2D3A;
+    --light: #F8F9FA;
+    --gray: #8A92A6;
+    --success: #10B981;
+    --warning: #F59E0B;
+    --danger: #EF4444;
+    --gradient-primary: linear-gradient(135deg, #6C63FF, #FF6584);
+    --gradient-secondary: linear-gradient(135deg, #00D4AA, #6C63FF);
+    --border-radius: 12px;
+    --border-radius-lg: 20px;
+    --shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+    --shadow-lg: 0 20px 60px rgba(0, 0, 0, 0.15);
+    --transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+.commandes-management {
+    padding: 0;
+}
+
+/* Stats Grid */
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 20px;
+    margin-bottom: 30px;
+}
+
+.stat-card {
+    background: white;
+    border-radius: var(--border-radius);
+    padding: 24px;
+    box-shadow: var(--shadow);
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    transition: var(--transition);
+    border: 1px solid rgba(0, 0, 0, 0.05);
+}
+
+.stat-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+}
+
+.stat-icon {
+    width: 60px;
+    height: 60px;
+    border-radius: 12px;
+    background: var(--gradient-primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 24px;
+}
+
+.stat-content {
+    flex: 1;
+}
+
+.stat-number {
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--dark);
+    line-height: 1;
+    margin-bottom: 4px;
+}
+
+.stat-label {
+    color: var(--gray);
+    font-size: 14px;
+    font-weight: 500;
+}
+
+/* Filtres */
+.filters-section {
+    background: white;
+    border-radius: var(--border-radius);
+    padding: 24px;
+    margin-bottom: 24px;
+    box-shadow: var(--shadow);
+    border: 1px solid rgba(0, 0, 0, 0.05);
+}
+
+.filters-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+}
+
+.filter-group label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 500;
+    color: var(--dark);
+}
+
+.filter-group select {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid #E5E7EB;
+    border-radius: var(--border-radius);
+    background: white;
+    font-size: 14px;
+    cursor: pointer;
+    transition: var(--transition);
+}
+
+.filter-group select:focus {
+    border-color: var(--primary);
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(108, 99, 255, 0.1);
+}
+
+/* Cartes d'œuvres */
+.oeuvre-card {
+    background: white;
+    border-radius: var(--border-radius);
+    box-shadow: var(--shadow);
+    margin-bottom: 20px;
+    overflow: hidden;
+    border: 1px solid rgba(0, 0, 0, 0.05);
+    transition: var(--transition);
+}
+
+.oeuvre-card:hover {
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.15);
+}
+
+.oeuvre-header {
+    padding: 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    cursor: pointer;
+    transition: var(--transition);
+}
+
+.oeuvre-header:hover {
+    background: var(--primary-light);
+}
+
+.oeuvre-info {
+    flex: 1;
+}
+
+.oeuvre-title {
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--dark);
+    margin-bottom: 8px;
+}
+
+.oeuvre-meta {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+}
+
+.price-tag {
+    background: var(--gradient-primary);
+    color: white;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-weight: 600;
+    font-size: 14px;
+    box-shadow: 0 4px 12px rgba(108, 99, 255, 0.3);
+}
+
+.commandes-count {
+    color: var(--gray);
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.oeuvre-actions {
+    display: flex;
+    gap: 8px;
+}
+
+.btn-icon {
+    width: 40px;
+    height: 40px;
+    border: none;
+    border-radius: 8px;
+    background: rgba(108, 99, 255, 0.1);
+    color: var(--primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: var(--transition);
+    font-size: 16px;
+}
+
+.btn-icon:hover {
+    background: var(--primary);
+    color: white;
+    transform: scale(1.05);
+}
+
+.toggle-commandes.rotated i {
+    transform: rotate(180deg);
+}
+
+/* Liste des commandes */
+.commandes-list {
+    border-top: 1px solid #E5E7EB;
+}
+
+.table-container {
+    overflow-x: auto;
+}
+
+.commandes-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.commandes-table th {
+    background: #F8FAFC;
+    padding: 16px;
+    text-align: left;
+    font-weight: 600;
+    color: var(--dark);
+    border-bottom: 1px solid #E5E7EB;
+    font-size: 14px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.commandes-table td {
+    padding: 16px;
+    border-bottom: 1px solid #F1F5F9;
+    color: var(--dark);
+}
+
+.commande-row {
+    transition: var(--transition);
+}
+
+.commande-row:hover {
+    background: #F8FAFC;
+}
+
+.commande-id {
+    font-weight: 600;
+    color: var(--primary);
+}
+
+/* Style pour la cellule de l'œuvre */
+.oeuvre-info-cell {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.oeuvre-name {
+    font-weight: 600;
+    color: var(--dark);
+    font-size: 14px;
+}
+
+.oeuvre-price {
+    font-size: 12px;
+    color: var(--success);
+    font-weight: 500;
+}
+
+.badge {
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.badge.type-en_ligne { background: #E0F2FE; color: #0369A1; }
+.badge.type-enligne { background: #E0F2FE; color: #0369A1; }
+.badge.type-physique { background: #F0FDF4; color: #166534; }
+.badge.paiement-carte { background: #FEF3C7; color: #92400E; }
+.badge.paiement-espece { background: #ECFDF5; color: #065F46; }
+.badge.paiement-virement { background: #E0E7FF; color: #3730A3; }
+
+.commande-lieu, .commande-prix, .commande-date {
+    font-weight: 500;
+}
+
+.commande-prix {
+    color: var(--success);
+    font-weight: 600;
+}
+
+.action-buttons {
+    display: flex;
+    gap: 4px;
+}
+
+.btn-view { background: rgba(16, 185, 129, 0.1); color: var(--success); }
+.btn-view:hover { background: var(--success); color: white; }
+
+.btn-edit { background: rgba(59, 130, 246, 0.1); color: #3B82F6; }
+.btn-edit:hover { background: #3B82F6; color: white; }
+
+.btn-delete { background: rgba(239, 68, 68, 0.1); color: var(--danger); }
+.btn-delete:hover { background: var(--danger); color: white; }
+
+/* États vides */
+.no-commandes {
+    padding: 40px;
+    text-align: center;
+    color: var(--gray);
+}
+
+.no-commandes i {
+    font-size: 48px;
+    margin-bottom: 16px;
+    opacity: 0.5;
+}
+
+.no-oeuvres {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 60px 20px;
+    background: white;
+    border-radius: var(--border-radius);
+    box-shadow: var(--shadow);
+}
+
+.no-oeuvres i {
+    font-size: 64px;
+    color: var(--gray);
+    margin-bottom: 20px;
+    opacity: 0.5;
+}
+
+.no-oeuvres h3 {
+    color: var(--dark);
+    margin-bottom: 12px;
+}
+
+.no-oeuvres p {
+    color: var(--gray);
+    margin-bottom: 24px;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .stats-grid {
+        grid-template-columns: 1fr 1fr;
+    }
+    
+    .filters-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .oeuvre-header {
+        flex-direction: column;
+        gap: 16px;
+        align-items: flex-start;
+    }
+    
+    .oeuvre-meta {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 8px;
+    }
+    
+    .commandes-table {
+        font-size: 14px;
+    }
+    
+    .commandes-table th,
+    .commandes-table td {
+        padding: 12px 8px;
+    }
+    
+    .action-buttons {
+        flex-direction: column;
+    }
+    
+    .oeuvre-info-cell {
+        min-width: 120px;
+    }
+}
+
+@media (max-width: 480px) {
+    .stats-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .commandes-table {
+        min-width: 700px;
+    }
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Toggle des listes de commandes
+    document.querySelectorAll('.toggle-commandes').forEach(button => {
+        button.addEventListener('click', function(e) {
+            e.stopPropagation();
+            const card = this.closest('.oeuvre-card');
+            const commandesList = card.querySelector('.commandes-list');
+            const isVisible = commandesList.style.display === 'block';
+            
+            commandesList.style.display = isVisible ? 'none' : 'block';
+            this.classList.toggle('rotated', !isVisible);
+        });
+    });
+
+    // Filtrage des œuvres
+    const typeFilter = document.getElementById('typeFilter');
+    const paiementFilter = document.getElementById('paiementFilter');
+    const periodeFilter = document.getElementById('periodeFilter');
+    
+    function filterOeuvres() {
+        const type = typeFilter.value;
+        const paiement = paiementFilter.value;
+        const periode = periodeFilter.value;
+        
+        document.querySelectorAll('.oeuvre-card').forEach(card => {
+            let showCard = true;
+            
+            // Vérifier si l'œuvre a des commandes qui correspondent aux filtres
+            if (type || paiement || periode) {
+                const commandesRows = card.querySelectorAll('.commande-row');
+                let hasMatchingCommandes = false;
+                
+                commandesRows.forEach(row => {
+                    const commandeType = row.querySelector('.badge.type-en_ligne') ? 'en_ligne' : 
+                                       row.querySelector('.badge.type-enligne') ? 'en_ligne' :
+                                       row.querySelector('.badge.type-physique') ? 'physique' : '';
+                    const commandePaiement = row.querySelector('.badge.paiement-carte') ? 'carte' :
+                                           row.querySelector('.badge.paiement-espece') ? 'espece' :
+                                           row.querySelector('.badge.paiement-virement') ? 'virement' : '';
+                    
+                    const typeMatch = !type || commandeType === type;
+                    const paiementMatch = !paiement || commandePaiement === paiement;
+                    
+                    if (typeMatch && paiementMatch) {
+                        hasMatchingCommandes = true;
+                        row.style.display = '';
+                    } else {
+                        row.style.display = 'none';
+                    }
+                });
+                
+                showCard = hasMatchingCommandes;
+            } else {
+                // Afficher toutes les lignes si pas de filtre
+                card.querySelectorAll('.commande-row').forEach(row => {
+                    row.style.display = '';
+                });
+            }
+            
+            card.style.display = showCard ? 'block' : 'none';
+        });
+    }
+    
+    // Écouteurs d'événements pour les filtres
+    typeFilter.addEventListener('change', filterOeuvres);
+    paiementFilter.addEventListener('change', filterOeuvres);
+    periodeFilter.addEventListener('change', filterOeuvres);
+    
+    // Animation d'apparition des cartes
+    const observerOptions = {
+        threshold: 0.1,
+        rootMargin: '0px 0px -50px 0px'
+    };
+    
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.style.opacity = '1';
+                entry.target.style.transform = 'translateY(0)';
+            }
+        });
+    }, observerOptions);
+    
+    document.querySelectorAll('.oeuvre-card').forEach(card => {
+        card.style.opacity = '0';
+        card.style.transform = 'translateY(20px)';
+        card.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+        observer.observe(card);
+    });
+});
+</script>
+{% endblock %}

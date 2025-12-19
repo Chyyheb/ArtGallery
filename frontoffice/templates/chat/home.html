@@ -1,0 +1,333 @@
+{% extends 'baseFrontoffice.html' %}
+{% load static %}
+
+{% block title %}Trend AI - GalAI{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Surcharger les styles pour fond blanc */
+    body {
+        background-color: white !important;
+        color: #1F2937 !important;
+    }
+    
+    .header {
+        background: white !important;
+        border-bottom: 1px solid #E5E7EB;
+    }
+    
+    .header.scrolled {
+        background: white !important;
+        backdrop-filter: none;
+    }
+    
+    .footer {
+        background: #F9FAFB !important;
+        color: #1F2937 !important;
+        border-top: 1px solid #E5E7EB;
+    }
+    
+    .nav-link {
+        color: #1F2937 !important;
+    }
+    
+    .nav-link:hover,
+    .nav-link.active {
+        color: #6C63FF !important;
+    }
+    
+    .nav-link::after {
+        background: #6C63FF !important;
+    }
+    
+    .btn-outline {
+        border: 2px solid #D1D5DB !important;
+        color: #1F2937 !important;
+    }
+    
+    .btn-outline:hover {
+        border-color: #6C63FF !important;
+        background: rgba(108, 99, 255, 0.1) !important;
+    }
+    
+    .footer-heading {
+        color: #1F2937 !important;
+    }
+    
+    .footer-link {
+        color: #6B7280 !important;
+    }
+    
+    .footer-link:hover {
+        color: #6C63FF !important;
+    }
+    
+    .social-link {
+        background: rgba(107, 114, 128, 0.1) !important;
+        color: #6B7280 !important;
+    }
+    
+    .social-link:hover {
+        background: #6C63FF !important;
+        color: white !important;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Fonts -->
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@400;500;600;700&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+<style>
+    :root {
+        --primary: #6C63FF;
+        --primary-dark: #5A52D5;
+        --primary-light: rgba(108, 99, 255, 0.1);
+        --secondary: #FF6584;
+        --accent: #00D4AA;
+        --text-dark: #1F2937;
+        --text-light: #6B7280;
+        --border-light: #E5E7EB;
+        --background-light: #F9FAFB;
+        --gradient-primary: linear-gradient(135deg, #6C63FF, #FF6584);
+        --gradient-secondary: linear-gradient(135deg, #00D4AA, #6C63FF);
+        --border-radius: 12px;
+        --border-radius-lg: 20px;
+        --shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+        --shadow-lg: 0 20px 60px rgba(0, 0, 0, 0.15);
+        --transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    }
+
+    .background-animation {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        z-index: -1;
+        opacity: 0.05;
+    }
+
+    .floating-shape {
+        position: absolute;
+        border-radius: 50%;
+        background: var(--gradient-primary);
+        filter: blur(60px);
+        opacity: 0.3;
+        animation: float 20s infinite linear;
+    }
+
+    .shape-1 { width: 400px; height: 400px; top: -100px; left: -100px; }
+    .shape-2 { width: 300px; height: 300px; bottom: -50px; right: -50px; background: var(--gradient-secondary); animation-delay: -5s; }
+    .shape-3 { width: 200px; height: 200px; top: 50%; left: 60%; background: var(--accent); animation-delay: -10s; }
+
+    @keyframes float {
+        0%, 100% { transform: translate(0, 0) rotate(0deg); }
+        25% { transform: translate(20px, 20px) rotate(90deg); }
+        50% { transform: translate(0, 40px) rotate(180deg); }
+        75% { transform: translate(-20px, 20px) rotate(270deg); }
+    }
+
+    .main-content {
+        max-width: 800px;
+        margin: 0 auto;
+        padding: 40px 20px;
+        min-height: calc(100vh - 200px);
+    }
+
+    .page-title {
+        font-family: 'Space Grotesk', sans-serif;
+        font-size: 42px;
+        text-align: center;
+        margin-bottom: 10px;
+        background: linear-gradient(135deg, var(--text-dark) 0%, var(--primary) 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+
+    .page-subtitle {
+        text-align: center;
+        color: var(--text-light);
+        margin-bottom: 40px;
+        font-size: 18px;
+    }
+
+    .trend-container {
+        background: white;
+        border-radius: var(--border-radius-lg);
+        padding: 40px;
+        box-shadow: var(--shadow);
+        border: 1px solid var(--border-light);
+        margin-bottom: 30px;
+    }
+
+    .trend-form {
+        margin-bottom: 30px;
+    }
+
+    .form-group {
+        margin-bottom: 25px;
+    }
+
+    .form-label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: 500;
+        color: var(--text-dark);
+    }
+
+    .form-control {
+        width: 100%;
+        padding: 16px 20px;
+        background: white;
+        border: 1px solid var(--border-light);
+        border-radius: var(--border-radius);
+        color: var(--text-dark);
+        font-size: 16px;
+        transition: var(--transition);
+        font-family: 'Inter', sans-serif;
+        resize: vertical;
+    }
+
+    .form-control:focus {
+        outline: none;
+        border-color: var(--primary);
+        background: white;
+        box-shadow: 0 0 0 3px rgba(108, 99, 255, 0.1);
+    }
+
+    .form-control::placeholder {
+        color: var(--text-light);
+    }
+
+    .btn {
+        padding: 14px 32px;
+        border-radius: 50px;
+        font-weight: 600;
+        font-size: 16px;
+        text-transform: uppercase;
+        transition: var(--transition);
+        border: none;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        text-decoration: none;
+        font-family: 'Inter', sans-serif;
+    }
+
+    .btn-primary {
+        background: var(--gradient-primary);
+        color: white;
+        box-shadow: 0 10px 30px rgba(108, 99, 255, 0.3);
+    }
+
+    .btn-primary:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 15px 40px rgba(108, 99, 255, 0.4);
+    }
+
+    .btn-block {
+        display: block;
+        width: 100%;
+        justify-content: center;
+    }
+
+    .response-container {
+        background: var(--primary-light);
+        border-radius: var(--border-radius);
+        padding: 30px;
+        margin-top: 30px;
+        border-left: 4px solid var(--primary);
+    }
+
+    .response-title {
+        font-family: 'Space Grotesk', sans-serif;
+        font-size: 20px;
+        margin-bottom: 15px;
+        color: var(--text-dark);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .response-content {
+        white-space: pre-line;
+        line-height: 1.6;
+        color: var(--text-dark);
+    }
+
+    .debug-info {
+        background: rgba(255, 101, 132, 0.1);
+        border-radius: var(--border-radius);
+        padding: 15px;
+        margin-top: 20px;
+        font-size: 14px;
+        color: var(--secondary);
+        border-left: 4px solid var(--secondary);
+    }
+
+    @media (max-width: 768px) {
+        .main-content {
+            padding: 20px 15px;
+        }
+
+        .page-title {
+            font-size: 32px;
+        }
+
+        .trend-container {
+            padding: 25px;
+        }
+    }
+</style>
+
+<!-- Background Animation discrète -->
+<div class="background-animation">
+    <div class="floating-shape shape-1"></div>
+    <div class="floating-shape shape-2"></div>
+    <div class="floating-shape shape-3"></div>
+</div>
+
+<!-- Main Content -->
+<div class="main-content">
+    <h1 class="page-title">🎨 Trend AI</h1>
+    <p class="page-subtitle">Ask your questions about current trends and colors</p>
+
+    <div class="trend-container">
+        <form method="post" action="{% url 'chat_trends' %}" class="trend-form">
+            {% csrf_token %}
+            
+            <div class="form-group">
+                <label class="form-label" for="question">
+                    <i class="fas fa-palette"></i>
+                    Your question about trends
+                </label>
+                <textarea name="question" id="question" rows="4" class="form-control" 
+                          placeholder="Ex: What are the trending colors for 2025? What are the popular graphic styles this season? ?"></textarea>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block">
+                <i class="fas fa-paper-plane"></i>
+                Send Question
+            </button>
+        </form>
+
+        {% if response %}
+        <div class="response-container">
+            <h3 class="response-title">
+                <i class="fas fa-sparkles"></i>
+                AI Response
+            </h3>
+            <div class="response-content">{{ response }}</div>
+        </div>
+        {% endif %}
+
+        <div class="debug-info">
+            <i class="fas fa-bug"></i>
+            DEBUG → {{ response|default:"No response received" }}
+        </div>
+    </div>
+</div>
+{% endblock %}

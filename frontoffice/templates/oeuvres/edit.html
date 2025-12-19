@@ -1,0 +1,1746 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GalAI - Modifier l'Œuvre</title>
+    
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@400;500;600;700&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        /* Variables CSS */
+        :root {
+            /* Couleurs principales - palette claire */
+            --primary: #6C63FF;
+            --primary-dark: #5A52D5;
+            --primary-light: rgba(108, 99, 255, 0.1);
+            --secondary: #FF6584;
+            --accent: #00D4AA;
+            --light: #F8F9FA;
+            --light-gray: #E9ECEF;
+            --medium-gray: #DEE2E6;
+            --dark-gray: #6C757D;
+            --dark: #343A40;
+            --white: #FFFFFF;
+            
+            /* Dégradés */
+            --gradient-primary: linear-gradient(135deg, #6C63FF, #FF6584);
+            --gradient-secondary: linear-gradient(135deg, #00D4AA, #6C63FF);
+            --gradient-light: linear-gradient(135deg, #F8F9FA, #E9ECEF);
+            
+            /* Variables de design */
+            --border-radius: 12px;
+            --border-radius-lg: 20px;
+            --shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 20px 60px rgba(0, 0, 0, 0.15);
+            --transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        html {
+            scroll-behavior: smooth;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--light);
+            color: var(--dark);
+            line-height: 1.7;
+            overflow-x: hidden;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        h1, h2, h3, h4, h5, h6 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-weight: 600;
+            line-height: 1.2;
+        }
+        
+        a {
+            text-decoration: none;
+            color: inherit;
+            transition: var(--transition);
+        }
+
+        /* Header & Navigation */
+        .header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            z-index: 1000;
+            padding: 20px 0;
+            transition: var(--transition);
+            background: rgba(248, 249, 250, 0.95);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--light-gray);
+        }
+        
+        .header.scrolled {
+            background: rgba(248, 249, 250, 0.98);
+            padding: 15px 0;
+            box-shadow: var(--shadow);
+        }
+        
+        .nav-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-family: 'Playfair Display', serif;
+            font-size: 24px;
+            font-weight: 700;
+            background: var(--gradient-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: var(--gradient-primary);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 18px;
+        }
+        
+        .nav-menu {
+            display: flex;
+            align-items: center;
+            gap: 40px;
+        }
+        
+        .nav-link {
+            font-weight: 500;
+            position: relative;
+            padding: 8px 0;
+            color: var(--dark);
+        }
+        
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--gradient-primary);
+            transition: var(--transition);
+        }
+        
+        .nav-link:hover::after,
+        .nav-link.active::after {
+            width: 100%;
+        }
+        
+        .nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        
+        .btn {
+            padding: 12px 28px;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 14px;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            transition: var(--transition);
+            border: none;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .btn-primary {
+            background: var(--gradient-primary);
+            color: white;
+            box-shadow: 0 10px 30px rgba(108, 99, 255, 0.3);
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(108, 99, 255, 0.4);
+        }
+        
+        .btn-outline {
+            background: transparent;
+            color: var(--dark);
+            border: 2px solid var(--light-gray);
+        }
+        
+        .btn-outline:hover {
+            border-color: var(--primary);
+            background: rgba(108, 99, 255, 0.1);
+        }
+        
+        .mobile-toggle {
+            display: none;
+            background: none;
+            border: none;
+            color: var(--dark);
+            font-size: 24px;
+            cursor: pointer;
+        }
+
+        /* Background Animation */
+        .background-animation {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            opacity: 0.3;
+        }
+        
+        .floating-shape {
+            position: absolute;
+            border-radius: 50%;
+            background: var(--gradient-primary);
+            filter: blur(60px);
+            opacity: 0.4;
+            animation: float 20s infinite linear;
+        }
+        
+        .shape-1 {
+            width: 400px;
+            height: 400px;
+            top: -100px;
+            left: -100px;
+            animation-delay: 0s;
+        }
+        
+        .shape-2 {
+            width: 300px;
+            height: 300px;
+            bottom: -50px;
+            right: -50px;
+            background: var(--gradient-secondary);
+            animation-delay: -5s;
+            animation-duration: 25s;
+        }
+        
+        .shape-3 {
+            width: 200px;
+            height: 200px;
+            top: 50%;
+            left: 60%;
+            background: var(--accent);
+            animation-delay: -10s;
+            animation-duration: 30s;
+        }
+        
+        @keyframes float {
+            0%, 100% {
+                transform: translate(0, 0) rotate(0deg);
+            }
+            25% {
+                transform: translate(20px, 20px) rotate(90deg);
+            }
+            50% {
+                transform: translate(0, 40px) rotate(180deg);
+            }
+            75% {
+                transform: translate(-20px, 20px) rotate(270deg);
+            }
+        }
+
+        /* Container principal */
+        .modern-edit-container {
+            position: relative;
+            max-width: 1200px;
+            margin: 120px auto 40px;
+            padding: 0 20px;
+            z-index: 2;
+        }
+
+        /* Carte principale */
+        .main-card {
+            background: var(--white);
+            border-radius: var(--border-radius-lg);
+            box-shadow: var(--shadow-lg);
+            overflow: hidden;
+            border: 1px solid var(--light-gray);
+            margin-bottom: 2rem;
+        }
+        
+        .card-header {
+            padding: 2rem;
+            color: var(--white);
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            background: var(--gradient-primary);
+        }
+        
+        .card-header i {
+            font-size: 1.5rem;
+        }
+        
+        .card-header h3 {
+            margin: 0;
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+        
+        .card-body {
+            padding: 2rem;
+        }
+
+        /* Sections du formulaire */
+        .form-section {
+            margin-bottom: 2rem;
+            padding-bottom: 2rem;
+            border-bottom: 1px solid var(--light-gray);
+        }
+        
+        .form-section:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+        
+        .section-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            padding: 1.5rem;
+            border-radius: var(--border-radius);
+            background: var(--light-gray);
+        }
+        
+        .ia-header {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: var(--white);
+        }
+        
+        .section-header i {
+            font-size: 1.25rem;
+            color: var(--primary);
+        }
+        
+        .ia-header i {
+            color: var(--white);
+        }
+        
+        .section-header h4 {
+            margin: 0;
+            font-size: 1.25rem;
+            font-weight: 600;
+        }
+        
+        .section-label {
+            display: block;
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+            color: var(--dark);
+        }
+        
+        /* Grille des catégories */
+        .category-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1rem;
+        }
+        
+        .category-card {
+            border: 2px solid var(--light-gray);
+            border-radius: var(--border-radius);
+            padding: 1.5rem;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            background: var(--white);
+        }
+        
+        .category-card:hover {
+            border-color: var(--primary);
+            transform: translateY(-4px);
+            box-shadow: var(--shadow);
+        }
+        
+        .category-card.selected {
+            border-color: var(--primary);
+            background: var(--primary-light);
+            box-shadow: var(--shadow);
+        }
+        
+        .category-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: var(--border-radius);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: var(--white);
+            transition: var(--transition);
+        }
+        
+        .category-image { background: linear-gradient(135deg, #6366F1, #8B5CF6); }
+        .category-video { background: linear-gradient(135deg, #EC4899, #F59E0B); }
+        .category-musique { background: linear-gradient(135deg, #10B981, #06D6A0); }
+        .category-mosaique { background: linear-gradient(135deg, #8B5CF6, #EC4899); }
+        .category-sculpture { background: linear-gradient(135deg, #F59E0B, #EF4444); }
+        
+        .category-info {
+            flex: 1;
+        }
+        
+        .category-name {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: var(--dark);
+        }
+        
+        .category-desc {
+            font-size: 0.9rem;
+            color: var(--dark-gray);
+            line-height: 1.5;
+        }
+        
+        /* Grille des méthodes */
+        .method-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+        }
+        
+        .method-card {
+            border: 2px solid var(--light-gray);
+            border-radius: var(--border-radius);
+            padding: 2rem;
+            cursor: pointer;
+            transition: var(--transition);
+            position: relative;
+            background: var(--white);
+        }
+        
+        .method-card:hover {
+            border-color: var(--primary);
+            transform: translateY(-4px);
+            box-shadow: var(--shadow);
+        }
+        
+        .method-card.selected {
+            border-color: var(--primary);
+            background: var(--primary-light);
+            box-shadow: var(--shadow);
+        }
+        
+        .method-icon {
+            width: 80px;
+            height: 80px;
+            border-radius: var(--border-radius);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            color: var(--white);
+            margin-bottom: 1.5rem;
+            transition: var(--transition);
+        }
+        
+        .method-upload {
+            background: linear-gradient(135deg, var(--primary), #8B5CF6);
+        }
+        
+        .method-ia {
+            background: linear-gradient(135deg, var(--secondary), #F59E0B);
+        }
+        
+        .method-name {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 0.75rem;
+            color: var(--dark);
+        }
+        
+        .method-desc {
+            color: var(--dark-gray);
+            margin-bottom: 1.5rem;
+            line-height: 1.6;
+        }
+        
+        .method-features {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        
+        .method-features li {
+            padding: 0.5rem 0;
+            font-size: 0.9rem;
+            color: var(--dark-gray);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .method-features i {
+            color: var(--accent);
+            font-size: 0.9rem;
+        }
+        
+        .ia-badge {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            background: var(--secondary);
+            color: var(--white);
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        /* Formulaires */
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+        }
+        
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        
+        .form-label {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-weight: 600;
+            margin-bottom: 0.75rem;
+            color: var(--dark);
+            font-size: 1rem;
+        }
+        
+        .form-label i {
+            color: var(--primary);
+            font-size: 1rem;
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 1rem;
+            border: 2px solid var(--light-gray);
+            border-radius: var(--border-radius);
+            font-size: 1rem;
+            transition: var(--transition);
+            background: var(--white);
+            font-family: inherit;
+        }
+        
+        .form-control:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(108, 99, 255, 0.1);
+            outline: none;
+        }
+        
+        .form-tip {
+            font-size: 0.85rem;
+            color: var(--dark-gray);
+            margin-top: 0.5rem;
+            line-height: 1.6;
+        }
+        
+        /* Cartes de fichiers */
+        .current-file-card,
+        .upload-card {
+            background: var(--light-gray);
+            border: 2px solid var(--medium-gray);
+            border-radius: var(--border-radius);
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .file-header,
+        .upload-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 1rem;
+        }
+        
+        .file-header i,
+        .upload-header i {
+            width: 40px;
+            height: 40px;
+            background: var(--primary-light);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary);
+            font-size: 1rem;
+        }
+        
+        .file-header h5,
+        .upload-header h5 {
+            margin: 0;
+            color: var(--dark);
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+        
+        .file-preview-grid {
+            display: grid;
+            grid-template-columns: auto 1fr;
+            gap: 20px;
+            align-items: start;
+        }
+        
+        .file-visual {
+            position: relative;
+            width: 100px;
+            height: 100px;
+            border-radius: var(--border-radius);
+            overflow: hidden;
+            box-shadow: var(--shadow);
+        }
+        
+        .file-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .file-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            opacity: 0;
+            transition: var(--transition);
+        }
+        
+        .file-visual:hover .file-overlay {
+            opacity: 1;
+        }
+        
+        .file-icon {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.5rem;
+        }
+        
+        .file-icon.video { background: var(--secondary); }
+        .file-icon.audio { background: var(--accent); }
+        .file-icon.generic { background: var(--primary); }
+        
+        .file-info h6 {
+            margin: 0 0 12px 0;
+            color: var(--dark);
+            font-size: 1rem;
+            font-weight: 600;
+        }
+        
+        .file-meta {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+        }
+        
+        .meta-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.85rem;
+            color: var(--dark-gray);
+        }
+        
+        .meta-item i {
+            color: var(--primary);
+        }
+        
+        .file-actions {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        
+        .btn-action {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 16px;
+            border-radius: var(--border-radius);
+            text-decoration: none;
+            font-size: 0.85rem;
+            font-weight: 600;
+            transition: var(--transition);
+            border: 1px solid transparent;
+        }
+        
+        .btn-action.view {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+        
+        .btn-action.download {
+            background: white;
+            color: var(--dark);
+            border-color: var(--medium-gray);
+        }
+        
+        .btn-action:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow);
+        }
+        
+        .btn-action.view:hover {
+            background: var(--primary-dark);
+        }
+        
+        .btn-action.download:hover {
+            background: var(--light-gray);
+        }
+        
+        /* Upload Area */
+        .upload-area {
+            position: relative;
+            border: 3px dashed var(--medium-gray);
+            border-radius: var(--border-radius);
+            padding: 3rem 2rem;
+            text-align: center;
+            cursor: pointer;
+            transition: var(--transition);
+            background: var(--light-gray);
+        }
+        
+        .upload-area:hover {
+            border-color: var(--primary);
+            background: rgba(108, 99, 255, 0.05);
+        }
+        
+        .upload-area.dragover {
+            border-color: var(--primary);
+            background: rgba(108, 99, 255, 0.1);
+            transform: scale(1.02);
+        }
+        
+        .upload-content i {
+            font-size: 3rem;
+            color: var(--primary);
+            margin-bottom: 1rem;
+            opacity: 0.8;
+        }
+        
+        .upload-content h4 {
+            margin: 0 0 1rem 0;
+            color: var(--dark);
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+        
+        .upload-content p {
+            color: var(--dark-gray);
+            margin: 0 0 1rem 0;
+            font-size: 1rem;
+        }
+        
+        .browse-link {
+            color: var(--primary);
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: underline;
+        }
+        
+        .file-info {
+            font-size: 0.9rem;
+            color: var(--dark-gray);
+            margin-top: 1rem;
+        }
+        
+        /* Prévisualisation */
+        .preview-container {
+            margin-top: 1.5rem;
+            min-height: 200px;
+        }
+        
+        .preview-placeholder {
+            text-align: center;
+            padding: 3rem 2rem;
+            color: var(--dark-gray);
+            border: 2px dashed var(--medium-gray);
+            border-radius: var(--border-radius);
+            background: var(--light-gray);
+        }
+        
+        .preview-placeholder i {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            opacity: 0.5;
+            color: var(--dark-gray);
+        }
+        
+        .preview-placeholder p {
+            font-size: 1.1rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .preview-placeholder small {
+            font-size: 0.85rem;
+        }
+        
+        .preview-content {
+            text-align: center;
+        }
+        
+        .preview-media {
+            max-width: 100%;
+            max-height: 300px;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            margin-bottom: 1rem;
+        }
+        
+        .preview-info {
+            background: var(--light-gray);
+            padding: 1rem;
+            border-radius: var(--border-radius);
+            margin-top: 1rem;
+        }
+        
+        .preview-info strong {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: var(--dark);
+            font-size: 1rem;
+        }
+        
+        /* Prompt IA */
+        .prompt-examples {
+            margin-top: 1.5rem;
+            padding: 1.5rem;
+            background: var(--light-gray);
+            border-radius: var(--border-radius);
+            border-left: 4px solid var(--primary);
+        }
+        
+        .example-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+        
+        .example-tag {
+            background: var(--primary-light);
+            color: var(--primary-dark);
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: var(--transition);
+            border: 1px solid transparent;
+        }
+        
+        .example-tag:hover {
+            background: var(--primary);
+            color: white;
+            transform: translateY(-2px);
+        }
+        
+        /* Conditions */
+        .terms-card {
+            background: var(--light-gray);
+            padding: 1.5rem;
+            border-radius: var(--border-radius);
+            border-left: 4px solid var(--primary);
+            margin-top: 2rem;
+        }
+        
+        .terms-checkbox {
+            margin-right: 1rem;
+        }
+        
+        .terms-label {
+            display: flex;
+            align-items: flex-start;
+            gap: 1rem;
+            cursor: pointer;
+            margin: 0;
+        }
+        
+        .terms-icon {
+            color: var(--primary);
+            font-size: 1.25rem;
+            margin-top: 0.25rem;
+        }
+        
+        .terms-content {
+            flex: 1;
+        }
+        
+        .terms-content strong {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: var(--dark);
+            font-size: 1rem;
+        }
+        
+        .terms-content span {
+            color: var(--dark-gray);
+            font-size: 0.9rem;
+            line-height: 1.6;
+        }
+        
+        /* Boutons */
+        .form-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 2rem 0 0;
+            gap: 1rem;
+        }
+        
+        .btn {
+            padding: 1rem 2rem;
+            border: none;
+            border-radius: var(--border-radius);
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: var(--transition);
+            text-decoration: none;
+            font-size: 1rem;
+            font-family: inherit;
+        }
+        
+        .btn-primary {
+            background: var(--gradient-primary);
+            color: var(--white);
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow);
+        }
+        
+        .btn-success {
+            background: var(--gradient-secondary);
+            color: var(--white);
+        }
+        
+        .btn-success:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow);
+        }
+        
+        .btn-outline {
+            background: transparent;
+            color: var(--dark);
+            border: 2px solid var(--medium-gray);
+        }
+        
+        .btn-outline:hover {
+            border-color: var(--primary);
+            background: rgba(108, 99, 255, 0.1);
+        }
+        
+        /* Messages */
+        .notification-container {
+            margin-bottom: 2rem;
+        }
+        
+        .alert-message {
+            padding: 1rem 1.5rem;
+            border-radius: var(--border-radius);
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            border-left: 4px solid;
+        }
+        
+        .alert-message.success {
+            background: rgba(0, 212, 170, 0.1);
+            border-left-color: var(--accent);
+            color: var(--accent);
+        }
+        
+        .alert-message.error {
+            background: rgba(255, 101, 132, 0.1);
+            border-left-color: var(--secondary);
+            color: var(--secondary);
+        }
+        
+        .error-message {
+            color: var(--secondary);
+            font-size: 0.85rem;
+            margin-top: 0.5rem;
+            display: block;
+            font-weight: 500;
+        }
+        
+        /* Champs cachés */
+        #id_categorie,
+        #id_methode_creation {
+            display: none;
+        }
+
+        /* Responsive */
+        @media (max-width: 992px) {
+            .nav-menu {
+                display: none;
+            }
+            
+            .mobile-toggle {
+                display: block;
+            }
+            
+            .method-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .modern-edit-container {
+                margin: 100px auto 20px;
+                padding: 0 1rem;
+            }
+            
+            .method-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .category-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .card-body {
+                padding: 1.5rem;
+            }
+            
+            .form-section {
+                padding: 1.5rem 0;
+            }
+            
+            .card-header {
+                padding: 1.5rem;
+            }
+            
+            .form-actions {
+                flex-direction: column;
+            }
+            
+            .btn {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .method-card {
+                padding: 1.5rem;
+            }
+            
+            .upload-area {
+                padding: 2rem 1.5rem;
+            }
+            
+            .file-preview-grid {
+                grid-template-columns: 1fr;
+                text-align: center;
+            }
+            
+            .file-visual {
+                margin: 0 auto;
+            }
+            
+            .file-meta {
+                flex-direction: column;
+                gap: 8px;
+                align-items: center;
+            }
+            
+            .file-actions {
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Background Animation -->
+    <div class="background-animation">
+        <div class="floating-shape shape-1"></div>
+        <div class="floating-shape shape-2"></div>
+        <div class="floating-shape shape-3"></div>
+    </div>
+    
+    <!-- Header -->
+    <header class="header">
+        <div class="nav-container">
+            <a href="/home" class="logo">
+                <div class="logo-icon">G</div>
+                <span>GalAI</span>
+            </a>
+            
+            <nav class="nav-menu">
+                <a href="{% url 'oeuvres' %}" class="nav-link">Votre Collection</a>
+                <a href="#" class="nav-link">Galerie</a>
+                <a href="#" class="nav-link">Artistes</a>
+                <a href="#" class="nav-link">Expositions</a>
+                <a href="#" class="nav-link">À propos</a>
+            </nav>
+            
+            <div class="nav-actions">
+                <a href="{% url 'login' %}" class="btn btn-outline">
+                    <i class="fas fa-user"></i>
+                    Connexion
+                </a>
+                <a href="{% url 'oeuvre_create' %}" class="btn btn-primary">
+                    <i class="fas fa-plus"></i>
+                    Créer
+                </a>
+                <button class="mobile-toggle">
+                    <i class="fas fa-bars"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <div class="modern-edit-container">
+        <!-- Carte principale avec formulaire -->
+        <div class="main-card">
+            <div class="card-header">
+                <i class="fas fa-edit"></i>
+                <h3>Modification d'Œuvre</h3>
+            </div>
+            
+            <div class="card-body">
+                <form method="post" enctype="multipart/form-data" id="oeuvreForm" class="creation-form">
+                    {% csrf_token %}
+                    
+
+                    <!-- Sélection de Catégorie -->
+                    <div class="form-section">
+                        <label class="section-label">📂 Catégorie *</label>
+                        <div class="category-grid">
+                            <div class="category-card {% if oeuvre.categorie == 'image' %}selected{% endif %}" data-category="image">
+                                <div class="category-icon category-image">
+                                    <i class="fas fa-image"></i>
+                                </div>
+                                <div class="category-info">
+                                    <div class="category-name">Image</div>
+                                    <div class="category-desc">Images, tableaux, œuvres IA</div>
+                                </div>
+                            </div>
+                            <div class="category-card {% if oeuvre.categorie == 'video' %}selected{% endif %}" data-category="video">
+                                <div class="category-icon category-video">
+                                    <i class="fas fa-video"></i>
+                                </div>
+                                <div class="category-info">
+                                    <div class="category-name">Vidéo</div>
+                                    <div class="category-desc">Vidéos artistiques, animations</div>
+                                </div>
+                            </div>
+                            <div class="category-card {% if oeuvre.categorie == 'musique' %}selected{% endif %}" data-category="musique">
+                                <div class="category-icon category-musique">
+                                    <i class="fas fa-music"></i>
+                                </div>
+                                <div class="category-info">
+                                    <div class="category-name">Musique</div>
+                                    <div class="category-desc">Compositions musicales, sons</div>
+                                </div>
+                            </div>
+                            <div class="category-card {% if oeuvre.categorie == 'mosaique' %}selected{% endif %}" data-category="mosaique">
+                                <div class="category-icon category-mosaique">
+                                    <i class="fas fa-th"></i>
+                                </div>
+                                <div class="category-info">
+                                    <div class="category-name">Mosaïque</div>
+                                    <div class="category-desc">Assemblages artistiques</div>
+                                </div>
+                            </div>
+                            <div class="category-card {% if oeuvre.categorie == 'sculpture' %}selected{% endif %}" data-category="sculpture">
+                                <div class="category-icon category-sculpture">
+                                    <i class="fas fa-monument"></i>
+                                </div>
+                                <div class="category-info">
+                                    <div class="category-name">Sculpture</div>
+                                    <div class="category-desc">Œuvres tridimensionnelles</div>
+                                </div>
+                            </div>
+                        </div>
+                        {{ form.categorie }}
+                        <div class="error-message" id="categorie-error"></div>
+                    </div>
+
+                    <!-- Sélection de Méthode -->
+                    <div class="form-section">
+                        <label class="section-label">⚡ Méthode de Création *</label>
+                        <div class="method-grid">
+                            <div class="method-card {% if oeuvre.methode_creation == 'upload' %}selected{% endif %}" data-method="upload">
+                                <div class="method-icon method-upload">
+                                    <i class="fas fa-upload"></i>
+                                </div>
+                                <div class="method-info">
+                                    <div class="method-name">Upload Classique</div>
+                                    <div class="method-desc">Téléchargez votre œuvre existante</div>
+                                    <ul class="method-features">
+                                        <li><i class="fas fa-check"></i> Tous formats supportés</li>
+                                        <li><i class="fas fa-check"></i> Jusqu'à 100MB</li>
+                                        <li><i class="fas fa-check"></i> Contrôle total</li>
+                                    </ul>
+                                </div>
+                            </div>
+                            <div class="method-card {% if oeuvre.methode_creation == 'ia' %}selected{% endif %}" data-method="ia" id="ia-method-card">
+                                <div class="method-icon method-ia">
+                                    <i class="fas fa-robot"></i>
+                                </div>
+                                <div class="method-info">
+                                    <div class="method-name">Génération IA</div>
+                                    <div class="method-desc">Créez avec l'intelligence artificielle</div>
+                                    <ul class="method-features">
+                                        <li><i class="fas fa-palette"></i> Images uniquement</li>
+                                        <li><i class="fas fa-bolt"></i> Génération instantanée</li>
+                                        <li><i class="fas fa-star"></i> Résolution HD</li>
+                                    </ul>
+                                    <div class="ia-badge">Images uniquement</div>
+                                </div>
+                            </div>
+                        </div>
+                        {{ form.methode_creation }}
+                        <div class="error-message" id="methode-error"></div>
+                    </div>
+
+                    <!-- Informations de base -->
+                    <div class="form-section">
+                        <div class="section-header">
+                            <i class="fas fa-edit"></i>
+                            <h4>Détails de l'Œuvre</h4>
+                        </div>
+                        
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="id_nom" class="form-label">
+                                    <i class="fas fa-palette"></i>
+                                    Nom de l'œuvre *
+                                </label>
+                                <input type="text" id="id_nom" name="nom" class="form-control" value="{{ oeuvre.nom }}" placeholder="Donnez un titre à votre œuvre" required>
+                                <div class="error-message" id="nom-error"></div>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="id_prix" class="form-label">
+                                    <i class="fas fa-euro-sign"></i>
+                                    Prix (€) *
+                                </label>
+                                <input type="number" id="id_prix" name="prix" class="form-control" value="{{ oeuvre.prix }}" placeholder="0.00" min="0" step="0.01" required>
+                                <div class="error-message" id="prix-error"></div>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="id_description" class="form-label">
+                                <i class="fas fa-align-left"></i>
+                                Description
+                            </label>
+                            <textarea id="id_description" name="description" class="form-control" rows="4" placeholder="Décrivez votre inspiration, votre processus créatif, l'histoire derrière cette œuvre...">{{ oeuvre.description }}</textarea>
+                            <div class="form-tip">Décrivez votre inspiration, votre processus créatif, l'histoire derrière cette œuvre...</div>
+                        </div>
+                    </div>
+
+                    <!-- Section IA (uniquement pour images + IA) -->
+                    <div class="form-section" id="ia-section" style="{% if oeuvre.methode_creation != 'ia' %}display: none;{% endif %}">
+                        <div class="section-header ia-header">
+                            <i class="fas fa-robot"></i>
+                            <h4>Création par Intelligence Artificielle</h4>
+                        </div>
+                        <div class="form-group">
+                            <label for="id_prompt_ia" class="form-label">
+                                <i class="fas fa-magic"></i>
+                                Prompt IA
+                            </label>
+                            <textarea id="id_prompt_ia" name="prompt_ia" class="form-control" rows="4" placeholder="Décrivez ce que vous voulez créer...">{{ oeuvre.prompt_ia }}</textarea>
+                            <div class="form-tip">
+                                <strong>💡 Conseils pour un bon prompt :</strong><br>
+                                • <strong>Style :</strong> "style anime", "photographie", "peinture à l'huile"<br>
+                                • <strong>Couleurs :</strong> "palette pastel", "couleurs vives", "noir et blanc"<br>
+                                • <strong>Composition :</strong> "plan large", "gros plan", "symétrique"
+                            </div>
+                            <div class="prompt-examples">
+                                <strong>🎨 Exemples :</strong>
+                                <div class="example-tags">
+                                    <span class="example-tag">Paysage cyberpunk néons roses</span>
+                                    <span class="example-tag">Portrait samouraï forêt cerisiers</span>
+                                    <span class="example-tag">Abstraction géométrique bleu or</span>
+                                </div>
+                            </div>
+                            <div class="error-message" id="prompt_ia-error"></div>
+                        </div>
+                    </div>
+
+                    <!-- Upload de fichier principal -->
+                    <div class="form-section" id="file-section">
+                        <div class="section-header">
+                            <i class="fas fa-file-upload"></i>
+                            <h4>Fichier Principal</h4>
+                        </div>
+                        
+                        <!-- Fichier actuel -->
+                        {% if oeuvre.media_file %}
+                        <div class="current-file-card">
+                            <div class="file-header">
+                                <i class="fas fa-file-alt"></i>
+                                <h5>Fichier actuel</h5>
+                            </div>
+                            <div class="file-preview-grid">
+                                <div class="file-visual">
+                                    {% if oeuvre.categorie == 'image' %}
+                                        <img src="{{ oeuvre.media_file.url }}" alt="{{ oeuvre.nom }}" class="file-image">
+                                        <div class="file-overlay">
+                                            <i class="fas fa-expand"></i>
+                                        </div>
+                                    {% elif oeuvre.categorie == 'video' %}
+                                        <div class="file-icon video">
+                                            <i class="fas fa-play"></i>
+                                        </div>
+                                    {% elif oeuvre.categorie == 'musique' %}
+                                        <div class="file-icon audio">
+                                            <i class="fas fa-music"></i>
+                                        </div>
+                                    {% else %}
+                                        <div class="file-icon generic">
+                                            <i class="fas fa-file"></i>
+                                        </div>
+                                    {% endif %}
+                                </div>
+                                <div class="file-info">
+                                    <h6>{{ oeuvre.media_file.name }}</h6>
+                                    <div class="file-meta">
+                                        <span class="meta-item">
+                                            <i class="fas fa-weight"></i>
+                                            {% if oeuvre.media_file.size %}
+                                                {{ oeuvre.media_file.size|filesizeformat }}
+                                            {% else %}
+                                                Taille inconnue
+                                            {% endif %}
+                                        </span>
+                                        <span class="meta-item">
+                                            <i class="fas fa-tag"></i>
+                                            {{ oeuvre.get_categorie_display }}
+                                        </span>
+                                    </div>
+                                    <div class="file-actions">
+                                        <a href="{{ oeuvre.media_file.url }}" target="_blank" class="btn-action view">
+                                            <i class="fas fa-eye"></i>
+                                            Voir
+                                        </a>
+                                        <a href="{{ oeuvre.media_file.url }}" download class="btn-action download">
+                                            <i class="fas fa-download"></i>
+                                            Télécharger
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endif %}
+                        
+                        <!-- Upload nouveau fichier -->
+                        <div class="upload-card">
+                            <div class="upload-header">
+                                <i class="fas fa-sync-alt"></i>
+                                <h5>Remplacer le fichier</h5>
+                            </div>
+                            <div class="upload-area" id="uploadArea">
+                                <div class="upload-content">
+                                    <i class="fas fa-cloud-upload-alt"></i>
+                                    <h4 id="uploadTitle">Glissez-déposez votre fichier ici</h4>
+                                    <p>ou <span class="browse-link">parcourez vos fichiers</span></p>
+                                    <div class="file-info" id="fileInfo">
+                                        Formats supportés : JPG, PNG, GIF, MP4, MP3, WAV (Max 50MB)
+                                    </div>
+                                </div>
+                                <input type="file" id="id_media_file" name="media_file" style="position: absolute; opacity: 0; width: 100%; height: 100%; top: 0; left: 0; cursor: pointer;">
+                            </div>
+                            
+                            <!-- Prévisualisation -->
+                            <div class="preview-container" id="previewContainer">
+                                <div class="preview-placeholder">
+                                    <i class="fas fa-eye"></i>
+                                    <p>Aperçu du nouveau fichier</p>
+                                    <small>Votre fichier apparaîtra ici</small>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="error-message" id="media_file-error"></div>
+                    </div>
+
+                    <!-- Conditions -->
+                    <div class="terms-card">
+                        <div class="form-check">
+                            <input type="checkbox" id="confirmTerms" class="terms-checkbox" required checked>
+                            <label for="confirmTerms" class="terms-label">
+                                <div class="terms-icon">
+                                    <i class="fas fa-shield-alt"></i>
+                                </div>
+                                <div class="terms-content">
+                                    <strong>Certification d'Originalité et de Droits</strong>
+                                    <span>Je certifie sur l'honneur que cette œuvre est ma création originale et que je détiens l'ensemble des droits nécessaires à sa publication et commercialisation sur la plateforme GalAI.</span>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Boutons d'action -->
+                    <div class="form-actions">
+                        <a href="{% url 'oeuvre_detail' oeuvre.idOeuvres %}" class="btn btn-outline">
+                            <i class="fas fa-times"></i>
+                            Annuler
+                        </a>
+                        <button type="submit" class="btn btn-success submit-btn">
+                            <i class="fas fa-save"></i>
+                            Enregistrer les modifications
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ===== CONFIGURATION DES LABELS DYNAMIQUES =====
+        const uploadTitles = {
+            'image': 'Glissez-déposez votre image ici',
+            'video': 'Glissez-déposez votre vidéo ici',
+            'musique': 'Glissez-déposez votre fichier audio ici',
+            'mosaique': 'Glissez-déposez votre image de mosaïque ici',
+            'sculpture': 'Glissez-déposez votre image de sculpture ici'
+        };
+
+        // ===== INITIALISATION =====
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeForm();
+            updateDynamicLabels();
+            initializeFileUpload();
+            
+            // Header scroll effect
+            window.addEventListener('scroll', function() {
+                const header = document.querySelector('.header');
+                if (window.scrollY > 100) {
+                    header.classList.add('scrolled');
+                } else {
+                    header.classList.remove('scrolled');
+                }
+            });
+            
+            // Mobile menu toggle
+            document.querySelector('.mobile-toggle').addEventListener('click', function() {
+                const navMenu = document.querySelector('.nav-menu');
+                navMenu.style.display = navMenu.style.display === 'flex' ? 'none' : 'flex';
+            });
+        });
+
+        function initializeForm() {
+            // Sélection des catégories
+            document.querySelectorAll('.category-card').forEach(card => {
+                card.addEventListener('click', function() {
+                    document.querySelectorAll('.category-card').forEach(c => c.classList.remove('selected'));
+                    this.classList.add('selected');
+                    document.getElementById('id_categorie').value = this.dataset.category;
+                    updateFileRequirements();
+                    toggleIAMethod();
+                    updateDynamicLabels();
+                });
+            });
+
+            // Sélection des méthodes
+            document.querySelectorAll('.method-card').forEach(card => {
+                card.addEventListener('click', function() {
+                    if (this.id === 'ia-method-card' && document.getElementById('id_categorie').value !== 'image') {
+                        showError('L\'IA est disponible uniquement pour les images');
+                        return;
+                    }
+                    
+                    document.querySelectorAll('.method-card').forEach(c => c.classList.remove('selected'));
+                    this.classList.add('selected');
+                    document.getElementById('id_methode_creation').value = this.dataset.method;
+                    toggleIASection();
+                    updateDynamicLabels();
+                });
+            });
+
+            // Exemples de prompts cliquables
+            document.querySelectorAll('.example-tag').forEach(tag => {
+                tag.addEventListener('click', function() {
+                    document.getElementById('id_prompt_ia').value = this.textContent;
+                });
+            });
+        }
+
+        // ===== LABELS DYNAMIQUES =====
+        function updateDynamicLabels() {
+            const categorie = document.getElementById('id_categorie').value;
+            
+            // Mise à jour du titre d'upload
+            const uploadTitle = document.getElementById('uploadTitle');
+            if (uploadTitle && uploadTitles[categorie]) {
+                uploadTitle.textContent = uploadTitles[categorie];
+            }
+        }
+
+        // ===== GESTION IA =====
+        function toggleIAMethod() {
+            const categorie = document.getElementById('id_categorie').value;
+            const iaMethodCard = document.getElementById('ia-method-card');
+            
+            if (categorie !== 'image') {
+                iaMethodCard.style.opacity = '0.6';
+                iaMethodCard.style.pointerEvents = 'none';
+                // Désélectionner IA si sélectionné
+                if (document.getElementById('id_methode_creation').value === 'ia') {
+                    document.querySelectorAll('.method-card').forEach(c => c.classList.remove('selected'));
+                    document.getElementById('id_methode_creation').value = '';
+                    toggleIASection();
+                }
+            } else {
+                iaMethodCard.style.opacity = '1';
+                iaMethodCard.style.pointerEvents = 'all';
+            }
+        }
+
+        function toggleIASection() {
+            const methode = document.getElementById('id_methode_creation').value;
+            const iaSection = document.getElementById('ia-section');
+            
+            if (methode === 'ia') {
+                iaSection.style.display = 'block';
+            } else {
+                iaSection.style.display = 'none';
+            }
+        }
+
+        // ===== GESTION FICHIERS =====
+        function updateFileRequirements() {
+            const categorie = document.getElementById('id_categorie').value;
+            const fileInfo = document.getElementById('fileInfo');
+            
+            const requirements = {
+                'image': '🖼️ Formats: JPG, PNG, WEBP, GIF • Max: 50MB',
+                'video': '🎥 Formats: MP4, MOV, AVI • Max: 100MB',
+                'musique': '🎵 Formats: MP3, WAV, FLAC • Max: 30MB',
+                'mosaique': '🧩 Formats: JPG, PNG • Max: 50MB',
+                'sculpture': '🗿 Formats: JPG, PNG • Max: 50MB'
+            };
+            
+            fileInfo.textContent = requirements[categorie] || '📁 Sélectionnez une catégorie';
+        }
+
+        function initializeFileUpload() {
+            const fileInput = document.getElementById('id_media_file');
+            const uploadArea = document.getElementById('uploadArea');
+            const previewContainer = document.getElementById('previewContainer');
+
+            uploadArea.addEventListener('click', () => fileInput.click());
+            
+            uploadArea.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                uploadArea.classList.add('dragover');
+            });
+            
+            uploadArea.addEventListener('dragleave', () => {
+                uploadArea.classList.remove('dragover');
+            });
+            
+            uploadArea.addEventListener('drop', (e) => {
+                e.preventDefault();
+                uploadArea.classList.remove('dragover');
+                if (e.dataTransfer.files.length) {
+                    fileInput.files = e.dataTransfer.files;
+                    handleFileSelect(e.dataTransfer.files[0]);
+                }
+            });
+            
+            fileInput.addEventListener('change', (e) => {
+                if (e.target.files.length) {
+                    handleFileSelect(e.target.files[0]);
+                }
+            });
+        }
+
+        function handleFileSelect(file) {
+            const previewContainer = document.getElementById('previewContainer');
+            
+            if (file) {
+                const fileType = file.type.split('/')[0];
+                const objectURL = URL.createObjectURL(file);
+                
+                let previewHTML = '';
+                
+                if (fileType === 'image') {
+                    previewHTML = `
+                        <div class="preview-content">
+                            <img src="${objectURL}" alt="Aperçu" class="preview-media" 
+                                 onload="URL.revokeObjectURL(this.src)" 
+                                 onerror="handlePreviewError(this)">
+                            <div class="preview-info">
+                                <strong>${file.name}</strong><br>
+                                <small>${(file.size / (1024 * 1024)).toFixed(2)} MB • ${file.type}</small>
+                            </div>
+                        </div>
+                    `;
+                } else if (fileType === 'video') {
+                    previewHTML = `
+                        <div class="preview-content">
+                            <video controls class="preview-media" 
+                                   onloadeddata="URL.revokeObjectURL(this.src)"
+                                   onerror="handlePreviewError(this)">
+                                <source src="${objectURL}" type="${file.type}">
+                            </video>
+                            <div class="preview-info">
+                                <strong>${file.name}</strong><br>
+                                <small>${(file.size / (1024 * 1024)).toFixed(2)} MB • ${file.type}</small>
+                            </div>
+                        </div>
+                    `;
+                } else if (fileType === 'audio') {
+                    previewHTML = `
+                        <div class="preview-content">
+                            <div style="background: var(--gradient-primary); padding: 3rem; border-radius: var(--border-radius); text-align: center; color: white;">
+                                <i class="fas fa-music" style="font-size: 4rem; margin-bottom: 1rem;"></i>
+                                <h4>${file.name}</h4>
+                                <audio controls style="width: 100%; margin: 1.5rem 0;"
+                                       onloadeddata="URL.revokeObjectURL(this.src)"
+                                       onerror="handlePreviewError(this)">
+                                    <source src="${objectURL}" type="${file.type}">
+                                </audio>
+                                <small>${(file.size / (1024 * 1024)).toFixed(2)} MB • ${file.type}</small>
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    previewHTML = `
+                        <div class="preview-content">
+                            <div style="text-align: center; padding: 3rem; color: var(--dark-gray);">
+                                <i class="fas fa-file" style="font-size: 4rem; margin-bottom: 1rem;"></i>
+                                <h4>${file.name}</h4>
+                                <p>${file.type} • ${(file.size / (1024 * 1024)).toFixed(2)} MB</p>
+                                <a href="${objectURL}" download="${file.name}" class="btn btn-primary">
+                                    <i class="fas fa-download"></i> Télécharger
+                                </a>
+                            </div>
+                        </div>
+                    `;
+                }
+                
+                previewContainer.innerHTML = previewHTML;
+            }
+        }
+
+        function handlePreviewError(element) {
+            console.error('Erreur de prévisualisation:', element.src);
+            element.parentElement.innerHTML = `
+                <div class="preview-placeholder">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <p>Erreur de prévisualisation</p>
+                    <small>Le fichier ne peut pas être affiché</small>
+                </div>
+            `;
+        }
+
+        // ===== VALIDATION =====
+        function showError(message) {
+            // Créer une alerte temporaire
+            const alert = document.createElement('div');
+            alert.className = 'alert-message error';
+            alert.innerHTML = `<i class="fas fa-exclamation-circle"></i> ${message}`;
+            document.querySelector('.creation-form').prepend(alert);
+            
+            setTimeout(() => alert.remove(), 5000);
+        }
+
+        // ===== VALIDATION FINALE =====
+        document.getElementById('oeuvreForm').addEventListener('submit', function(e) {
+            const termsChecked = document.getElementById('confirmTerms').checked;
+            if (!termsChecked) {
+                e.preventDefault();
+                showError('Veuillez accepter les conditions d\'originalité avant de soumettre.');
+                
+                // Scroll vers les conditions
+                document.querySelector('.terms-card').scrollIntoView({ 
+                    behavior: 'smooth',
+                    block: 'center'
+                });
+            }
+        });
+
+        // Initialiser les valeurs par défaut
+        document.addEventListener('DOMContentLoaded', function() {
+            // Pré-sélectionner la catégorie actuelle
+            const currentCategory = '{{ oeuvre.categorie }}';
+            if (currentCategory) {
+                const categoryCard = document.querySelector(`.category-card[data-category="${currentCategory}"]`);
+                if (categoryCard) {
+                    categoryCard.click();
+                }
+            }
+            
+            // Pré-sélectionner la méthode actuelle
+            const currentMethod = '{{ oeuvre.methode_creation }}';
+            if (currentMethod) {
+                const methodCard = document.querySelector(`.method-card[data-method="${currentMethod}"]`);
+                if (methodCard) {
+                    methodCard.click();
+                }
+            }
+        });
+    </script>
+</body>
+</html>

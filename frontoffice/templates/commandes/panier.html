@@ -1,0 +1,478 @@
+{% extends "baseFrontoffice.html" %}
+{% load static %}
+
+{% block title %}My cart - GalAI{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Surcharger les styles pour fond blanc */
+    body {
+        background-color: white !important;
+        color: #1F2937 !important;
+    }
+    
+    .header {
+        background: white !important;
+        border-bottom: 1px solid #E5E7EB;
+    }
+    
+    .header.scrolled {
+        background: white !important;
+        backdrop-filter: none;
+    }
+    
+    .footer {
+        background: #F9FAFB !important;
+        color: #1F2937 !important;
+        border-top: 1px solid #E5E7EB;
+    }
+    
+    .nav-link {
+        color: #1F2937 !important;
+    }
+    
+    .nav-link:hover,
+    .nav-link.active {
+        color: #6C63FF !important;
+    }
+    
+    .nav-link::after {
+        background: #6C63FF !important;
+    }
+    
+    .btn-outline {
+        border: 2px solid #D1D5DB !important;
+        color: #1F2937 !important;
+    }
+    
+    .btn-outline:hover {
+        border-color: #6C63FF !important;
+        background: rgba(108, 99, 255, 0.1) !important;
+    }
+    
+    .footer-heading {
+        color: #1F2937 !important;
+    }
+    
+    .footer-link {
+        color: #6B7280 !important;
+    }
+    
+    .footer-link:hover {
+        color: #6C63FF !important;
+    }
+    
+    .social-link {
+        background: rgba(107, 114, 128, 0.1) !important;
+        color: #6B7280 !important;
+    }
+    
+    .social-link:hover {
+        background: #6C63FF !important;
+        color: white !important;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Fonts -->
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@400;500;600;700&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+<style>
+    :root {
+        --primary: #6C63FF;
+        --primary-dark: #5A52D5;
+        --primary-light: rgba(108, 99, 255, 0.1);
+        --secondary: #FF6584;
+        --accent: #00D4AA;
+        --text-dark: #1F2937;
+        --text-light: #6B7280;
+        --border-light: #E5E7EB;
+        --background-light: #F9FAFB;
+        --gradient-primary: linear-gradient(135deg, #6C63FF, #FF6584);
+        --gradient-secondary: linear-gradient(135deg, #00D4AA, #6C63FF);
+        --border-radius: 12px;
+        --border-radius-lg: 20px;
+        --shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+        --shadow-lg: 0 20px 60px rgba(0, 0, 0, 0.15);
+        --transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    }
+
+    .background-animation {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        z-index: -1;
+        opacity: 0.05;
+    }
+
+    .floating-shape {
+        position: absolute;
+        border-radius: 50%;
+        background: var(--gradient-primary);
+        filter: blur(60px);
+        opacity: 0.3;
+        animation: float 20s infinite linear;
+    }
+
+    .shape-1 { width: 400px; height: 400px; top: -100px; left: -100px; }
+    .shape-2 { width: 300px; height: 300px; bottom: -50px; right: -50px; background: var(--gradient-secondary); animation-delay: -5s; }
+    .shape-3 { width: 200px; height: 200px; top: 50%; left: 60%; background: var(--accent); animation-delay: -10s; }
+
+    @keyframes float {
+        0%, 100% { transform: translate(0, 0) rotate(0deg); }
+        25% { transform: translate(20px, 20px) rotate(90deg); }
+        50% { transform: translate(0, 40px) rotate(180deg); }
+        75% { transform: translate(-20px, 20px) rotate(270deg); }
+    }
+
+    .main-content {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 40px 20px;
+        min-height: calc(100vh - 200px);
+    }
+
+    .page-title {
+        font-family: 'Space Grotesk', sans-serif;
+        font-size: 42px;
+        text-align: center;
+        margin-bottom: 10px;
+        background: linear-gradient(135deg, var(--text-dark) 0%, var(--primary) 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+
+    .page-subtitle {
+        text-align: center;
+        color: var(--text-light);
+        margin-bottom: 40px;
+        font-size: 18px;
+    }
+
+    .cart-container {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 40px;
+        margin-bottom: 40px;
+    }
+
+    .cart-items {
+        flex: 2;
+        min-width: 300px;
+        background: white;
+        border-radius: var(--border-radius-lg);
+        padding: 30px;
+        box-shadow: var(--shadow);
+        border: 1px solid var(--border-light);
+    }
+
+    .cart-summary {
+        flex: 1;
+        min-width: 300px;
+        background: white;
+        border-radius: var(--border-radius-lg);
+        padding: 30px;
+        box-shadow: var(--shadow);
+        border: 1px solid var(--border-light);
+        height: fit-content;
+    }
+
+    .cart-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .cart-table th {
+        text-align: left;
+        padding: 15px 10px;
+        border-bottom: 1px solid var(--border-light);
+        color: var(--text-light);
+        font-weight: 500;
+        font-size: 14px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .cart-table td {
+        padding: 20px 10px;
+        border-bottom: 1px solid var(--border-light);
+    }
+
+    .item-name {
+        font-weight: 500;
+        color: var(--text-dark);
+    }
+
+    .item-price {
+        font-weight: 600;
+        color: var(--primary);
+    }
+
+    .total-section {
+        margin-top: 20px;
+        padding-top: 20px;
+        border-top: 1px solid var(--border-light);
+    }
+
+    .total-row {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 15px;
+    }
+
+    .total-label {
+        color: var(--text-light);
+    }
+
+    .total-amount {
+        font-weight: 700;
+        font-size: 24px;
+        color: var(--primary);
+    }
+
+    .order-form {
+        background: white;
+        border-radius: var(--border-radius-lg);
+        padding: 40px;
+        box-shadow: var(--shadow);
+        border: 1px solid var(--border-light);
+        max-width: 800px;
+        margin: 0 auto;
+    }
+
+    .form-title {
+        font-family: 'Space Grotesk', sans-serif;
+        font-size: 28px;
+        margin-bottom: 30px;
+        color: var(--text-dark);
+    }
+
+    .form-group {
+        margin-bottom: 25px;
+    }
+
+    .form-label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: 500;
+        color: var(--text-dark);
+    }
+
+    .form-control {
+        width: 100%;
+        padding: 12px 16px;
+        background: white;
+        border: 1px solid var(--border-light);
+        border-radius: var(--border-radius);
+        color: var(--text-dark);
+        font-size: 16px;
+        transition: var(--transition);
+        font-family: 'Inter', sans-serif;
+    }
+
+    .form-control:focus {
+        outline: none;
+        border-color: var(--primary);
+        background: white;
+        box-shadow: 0 0 0 3px rgba(108, 99, 255, 0.1);
+    }
+
+    .form-control::placeholder {
+        color: var(--text-light);
+    }
+
+    .btn {
+        padding: 14px 32px;
+        border-radius: 50px;
+        font-weight: 600;
+        font-size: 16px;
+        text-transform: uppercase;
+        transition: var(--transition);
+        border: none;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        text-decoration: none;
+        font-family: 'Inter', sans-serif;
+    }
+
+    .btn-primary {
+        background: var(--gradient-primary);
+        color: white;
+        box-shadow: 0 10px 30px rgba(108, 99, 255, 0.3);
+    }
+
+    .btn-primary:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 15px 40px rgba(108, 99, 255, 0.4);
+    }
+
+    .btn-block {
+        display: block;
+        width: 100%;
+        justify-content: center;
+    }
+
+    .empty-cart {
+        text-align: center;
+        padding: 60px 20px;
+    }
+
+    .empty-cart-icon {
+        font-size: 80px;
+        color: var(--border-light);
+        margin-bottom: 20px;
+    }
+    
+
+    .empty-cart-text {
+        color: var(--text-light);
+        font-size: 18px;
+        margin-bottom: 30px;
+    }
+
+    @media (max-width: 768px) {
+        .main-content {
+            padding: 20px 15px;
+        }
+
+        .page-title {
+            font-size: 32px;
+        }
+
+        .cart-container {
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .cart-items, .cart-summary, .order-form {
+            padding: 20px;
+        }
+
+        .cart-table th, .cart-table td {
+            padding: 12px 8px;
+        }
+    }
+</style>
+
+<!-- Background Animation discrète -->
+<div class="background-animation">
+    <div class="floating-shape shape-1"></div>
+    <div class="floating-shape shape-2"></div>
+    <div class="floating-shape shape-3"></div>
+</div>
+
+<!-- Main Content -->
+<div class="main-content">
+    <h1 class="page-title">🛒 My cart</h1>
+    <p class="page-subtitle">Check your items before finalizing your order</p>
+
+    {% if oeuvres %}
+    <div class="cart-container">
+        <div class="cart-items">
+            <table class="cart-table">
+                <thead>
+                    <tr>
+                        <th>ArtWork</th>
+                        <th>Price (€)</th>
+                        
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for oeuvre in oeuvres %}
+                    <tr>
+                        <td class="item-name">{{ oeuvre.nom }}</td>
+                        <td class="item-price">{{ oeuvre.prix }} €</td>
+                    <td>
+                <!-- ✅ Bouton corbeille -->
+                <a href="{% url 'remove_from_cart' oeuvre.idOeuvres %}" 
+                   style="color: #FF6584; font-size: 18px; text-decoration: none;"
+                   title="Retirer du panier">
+                    <i class="fas fa-trash-alt"></i>
+                </a>
+            </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <div class="cart-summary">
+            <h3 style="margin-bottom: 20px; font-family: 'Space Grotesk', sans-serif;">Order Summary</h3>
+            
+            <div class="total-section">
+                <div class="total-row">
+                    <span class="total-label">Subtotal</span>
+                    <span>{{ total }} €</span>
+                </div>
+                <div class="total-row">
+                    <span class="total-label">Delivery costs</span>
+                    <span>Free</span>
+                </div>
+                <div class="total-row" style="margin-top: 15px; padding-top: 15px; border-top: 1px dashed var(--border-light);">
+                    <span class="total-label">Total</span>
+                    <span class="total-amount">{{ total }} €</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="order-form">
+        <h2 class="form-title">Delivery and payment information</h2>
+        
+        <form method="post" action="{% url 'valider_commande' %}">
+            {% csrf_token %}
+            
+            <div class="form-group">
+                <label class="form-label" for="typeCommande">Order Type</label>
+                <select class="form-control" name="typeCommande" id="typeCommande" required>
+                    <option value="achat">
+Purchase</option>
+                    <option value="location">Delivery</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="modePaiement">Method payment</label>
+                <select class="form-control" name="modePaiement" id="modePaiement" required>
+                    <option value="carte">Carte bancaire</option>
+                    <option value="virement">Virement</option>
+                    <option value="Cache">Cache</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="lieu">Place</label>
+                <input class="form-control" type="text" name="lieu" id="lieu" placeholder="Ex: 10 rue des artistes, Paris" required>
+            </div>
+
+            <div style="display: flex; justify-content: space-between; gap: 15px; margin-top: 30px;">
+    <a href="{% url 'index' %}" class="btn btn-outline" style="flex: 1; text-align: center;">
+        <i class="fas fa-arrow-left"></i>
+        Return
+    </a>
+
+    <button type="submit" class="btn btn-primary btn-block" style="flex: 1;">
+        <i class="fas fa-check-circle"></i>
+        Confirm Order
+    </button>
+</div>
+
+        </form>
+    </div>
+    {% else %}
+    <div class="empty-cart">
+        <div class="empty-cart-icon">
+            <i class="fas fa-shopping-cart"></i>
+        </div>
+        <p class="empty-cart-text">Your cart is empty</p>
+      
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

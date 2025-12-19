@@ -1,0 +1,3097 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ oeuvre.nom }} - GalAI</title>
+    
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@400;500;600;700&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            /* Couleurs principales - palette claire */
+            --primary: #6C63FF;
+            --primary-dark: #5A52D5;
+            --primary-light: rgba(108, 99, 255, 0.1);
+            --secondary: #FF6584;
+            --danger: red;
+            --accent: #00D4AA;
+            --light: #F8F9FA;
+            --light-gray: #E9ECEF;
+            --medium-gray: #DEE2E6;
+            --dark-gray: #6C757D;
+            --dark: #343A40;
+            --white: #FFFFFF;
+            
+            /* Dégradés */
+            --gradient-primary: linear-gradient(135deg, #6C63FF, #FF6584);
+            --gradient-secondary: linear-gradient(135deg, #00D4AA, #6C63FF);
+            --gradient-light: linear-gradient(135deg, #F8F9FA, #E9ECEF);
+            
+            /* Variables de design */
+            --border-radius: 12px;
+            --border-radius-lg: 20px;
+            --shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 20px 60px rgba(0, 0, 0, 0.15);
+            --transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        html {
+            scroll-behavior: smooth;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--light);
+            color: var(--dark);
+            line-height: 1.7;
+            overflow-x: hidden;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        h1, h2, h3, h4, h5, h6 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-weight: 600;
+            line-height: 1.2;
+        }
+        
+        a {
+            text-decoration: none;
+            color: inherit;
+            transition: var(--transition);
+        }
+
+        /* Background Animation */
+        .background-animation {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            opacity: 0.3;
+        }
+        
+        .floating-shape {
+            position: absolute;
+            border-radius: 50%;
+            background: var(--gradient-primary);
+            filter: blur(60px);
+            opacity: 0.4;
+            animation: float 20s infinite linear;
+        }
+        
+        .shape-1 {
+            width: 400px;
+            height: 400px;
+            top: -100px;
+            left: -100px;
+            animation-delay: 0s;
+        }
+        
+        .shape-2 {
+            width: 300px;
+            height: 300px;
+            bottom: -50px;
+            right: -50px;
+            background: var(--gradient-secondary);
+            animation-delay: -5s;
+            animation-duration: 25s;
+        }
+        
+        .shape-3 {
+            width: 200px;
+            height: 200px;
+            top: 50%;
+            left: 60%;
+            background: var(--accent);
+            animation-delay: -10s;
+            animation-duration: 30s;
+        }
+        
+        @keyframes float {
+            0%, 100% {
+                transform: translate(0, 0) rotate(0deg);
+            }
+            25% {
+                transform: translate(20px, 20px) rotate(90deg);
+            }
+            50% {
+                transform: translate(0, 40px) rotate(180deg);
+            }
+            75% {
+                transform: translate(-20px, 20px) rotate(270deg);
+            }
+        }
+        
+        /* Header & Navigation */
+        .header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            z-index: 1000;
+            padding: 20px 0;
+            transition: var(--transition);
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            box-shadow: var(--shadow);
+        }
+        
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-family: 'Playfair Display', serif;
+            font-size: 24px;
+            font-weight: 700;
+            background: var(--gradient-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: var(--gradient-primary);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 18px;
+        }
+        
+        .nav-menu {
+            display: flex;
+            align-items: center;
+            gap: 40px;
+        }
+        
+        .nav-link {
+            font-weight: 500;
+            position: relative;
+            padding: 8px 0;
+            color: var(--dark);
+        }
+        
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--gradient-primary);
+            transition: var(--transition);
+        }
+        
+        .nav-link:hover::after,
+        .nav-link.active::after {
+            width: 100%;
+        }
+        
+        .nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        
+        .btn {
+            padding: 12px 28px;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 14px;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            transition: var(--transition);
+            border: none;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .btn-primary {
+            background: var(--gradient-primary);
+            color: white;
+            box-shadow: 0 10px 30px rgba(108, 99, 255, 0.3);
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(108, 99, 255, 0.4);
+        }
+        
+        .btn-outline {
+            background: transparent;
+            color: var(--dark);
+            border: 2px solid rgba(0, 0, 0, 0.2);
+        }
+        
+        .btn-outline:hover {
+            border-color: var(--primary);
+            background: rgba(108, 99, 255, 0.1);
+        }
+        
+        /* Main Content */
+        .main-content {
+            position: relative;
+            z-index: 2;
+            margin-top: 100px;
+            padding: 40px 0;
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+            width: 100%;
+        }
+        
+        /* En-tête */
+        .detail-header {
+            text-align: center;
+            margin-bottom: 3rem;
+            padding: 1rem 0;
+        }
+        
+        .hero-title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            background: var(--gradient-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .hero-subtitle {
+            font-size: 1.1rem;
+            color: var(--dark-gray);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        
+        /* Carte principale */
+        .main-card {
+            background: var(--white);
+            border-radius: var(--border-radius-lg);
+            box-shadow: var(--shadow-lg);
+            overflow: hidden;
+            border: 1px solid var(--light-gray);
+            margin-bottom: 2rem;
+        }
+        
+        .card-header {
+            padding: 2rem;
+            color: var(--white);
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            background: var(--gradient-primary);
+        }
+        
+        .card-header i {
+            font-size: 1.5rem;
+        }
+        
+        .card-header h3 {
+            margin: 0;
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+        
+        .card-body {
+            padding: 2rem;
+        }
+        
+        /* Layout Grid */
+        .detail-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 2rem;
+        }
+        
+        /* Media Section */
+        .media-section {
+            margin-bottom: 2rem;
+        }
+        
+        .image-viewer {
+            position: relative;
+            background: var(--light-gray);
+            min-height: 400px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: var(--border-radius);
+            overflow: hidden;
+            margin-bottom: 1.5rem;
+        }
+        
+        .main-image {
+            max-width: 100%;
+            max-height: 500px;
+            display: block;
+        }
+        
+        .video-player {
+            border-radius: var(--border-radius);
+            overflow: hidden;
+        }
+        
+        .main-video {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+        
+        .audio-player {
+            text-align: center;
+            padding: 2rem;
+        }
+        
+        .audio-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .audio-cover {
+            width: 80px;
+            height: 80px;
+            background: var(--gradient-primary);
+            border-radius: var(--border-radius);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--white);
+            font-size: 2rem;
+        }
+        
+        .audio-details {
+            flex: 1;
+            text-align: left;
+        }
+        
+        .track-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin: 0 0 0.5rem 0;
+        }
+        
+        .track-artist {
+            color: var(--dark-gray);
+            margin: 0;
+        }
+        
+        .main-audio {
+            width: 100%;
+            margin-top: 1rem;
+        }
+        
+        /* Placeholder pour aucun média */
+        .no-media-placeholder {
+            text-align: center;
+            padding: 4rem 2rem;
+            color: var(--dark-gray);
+            background: var(--light-gray);
+            border-radius: var(--border-radius);
+            border: 2px dashed var(--medium-gray);
+        }
+        
+        .no-media-placeholder i {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            opacity: 0.5;
+        }
+        
+        .no-media-placeholder h3 {
+            margin-bottom: 0.5rem;
+            color: var(--dark);
+        }
+        
+        /* Info Section */
+        .info-header {
+            margin-bottom: 2rem;
+        }
+        
+        .oeuvre-title {
+            font-size: 2rem;
+            font-weight: 800;
+            color: var(--dark);
+            margin: 0 0 1rem 0;
+            line-height: 1.2;
+        }
+        
+        .badge-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .category-badge, .method-badge {
+            padding: 0.5rem 1rem;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 0.8rem;
+        }
+        
+        .category-badge {
+            background: var(--gradient-primary);
+            color: var(--white);
+        }
+        
+        .method-badge {
+            background: var(--gradient-secondary);
+            color: var(--white);
+        }
+        
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+        
+        .info-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem;
+            background: var(--light-gray);
+            border-radius: var(--border-radius);
+        }
+        
+        .info-icon {
+            width: 40px;
+            height: 40px;
+            background: var(--gradient-primary);
+            border-radius: var(--border-radius);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--white);
+        }
+        
+        .info-content {
+            flex: 1;
+        }
+        
+        .info-label {
+            font-size: 0.9rem;
+            color: var(--dark-gray);
+            margin-bottom: 0.25rem;
+        }
+        
+        .info-value {
+            font-weight: 600;
+            color: var(--dark);
+        }
+        
+        .info-value.price {
+            color: var(--primary);
+            font-size: 1.2rem;
+        }
+        
+        .description-section {
+            margin-top: 2rem;
+            padding-top: 2rem;
+            border-top: 1px solid var(--light-gray);
+        }
+        
+        .description-section h4 {
+            margin: 0 0 1rem 0;
+            color: var(--dark);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .description-content {
+            line-height: 1.6;
+            color: var(--dark);
+        }
+        
+        .prompt-content {
+            background: var(--light-gray);
+            padding: 1.5rem;
+            border-radius: var(--border-radius);
+            border-left: 4px solid var(--accent);
+            font-style: italic;
+            color: var(--dark);
+        }
+        
+        /* PDF Section */
+        .pdf-section {
+            margin-top: 2rem;
+            padding: 1.5rem;
+            background: var(--light-gray);
+            border-radius: var(--border-radius);
+            border-left: 4px solid var(--secondary);
+        }
+        
+        .pdf-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+        
+        .pdf-header i {
+            font-size: 1.5rem;
+            color: var(--secondary);
+        }
+        
+        .pdf-header h4 {
+            margin: 0;
+            color: var(--dark);
+        }
+        
+        .pdf-content {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        
+        .pdf-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        
+        .pdf-details .pdf-name {
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+        
+        .pdf-details .pdf-size {
+            font-size: 0.9rem;
+            color: var(--dark-gray);
+        }
+        
+        .pdf-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+        
+        /* Actions Section */
+        .actions-section {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        
+        .price-display {
+            margin-bottom: 2rem;
+        }
+        
+        .price-display .price {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: var(--primary);
+            display: block;
+        }
+        
+        .price-note {
+            color: var(--dark-gray);
+            font-size: 0.9rem;
+        }
+        
+        .action-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            margin: 2rem 0;
+        }
+        
+        .btn-detail {
+            padding: 1rem 1.5rem;
+            border: none;
+            border-radius: var(--border-radius);
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: var(--transition);
+            text-decoration: none;
+            font-size: 0.95rem;
+            font-family: inherit;
+            justify-content: center;
+        }
+        
+        .btn-order {
+            background: var(--gradient-primary);
+            color: var(--white);
+            width: 100%;
+            padding: 1.25rem;
+            font-size: 1.1rem;
+        }
+        
+        .btn-order:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow);
+        }
+        
+        .btn-pdf {
+            background: var(--secondary);
+            color: var(--white);
+        }
+        
+        .btn-pdf:hover {
+            background: #E5537E;
+            transform: translateY(-2px);
+        }
+        
+        /* Ratings Section */
+        .ratings-section {
+            background: var(--white);
+            padding: 2rem;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            margin-bottom: 2rem;
+        }
+        
+        .rating-overview {
+            text-align: center;
+            margin-bottom: 2rem;
+            padding-bottom: 2rem;
+            border-bottom: 1px solid var(--light-gray);
+        }
+        
+        .rating-score .score {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: var(--primary);
+            display: block;
+        }
+        
+        .stars {
+            margin: 0.5rem 0;
+        }
+        
+        .stars i {
+            color: #FFD700;
+            margin: 0 2px;
+        }
+        
+        .rating-count {
+            color: var(--dark-gray);
+            font-size: 0.9rem;
+        }
+        
+        .rating-form {
+            background: var(--light-gray);
+            padding: 1.5rem;
+            border-radius: var(--border-radius);
+        }
+        
+        .rating-form h4 {
+            margin: 0 0 1rem 0;
+            color: var(--dark);
+        }
+        
+        .star-rating {
+            margin-bottom: 1rem;
+        }
+        
+        .star-rating i {
+            font-size: 1.5rem;
+            color: #ddd;
+            cursor: pointer;
+            transition: var(--transition);
+            margin-right: 0.25rem;
+        }
+        
+        .star-rating i.active,
+        .star-rating i:hover {
+            color: #FFD700;
+        }
+        
+        .rating-comment {
+            width: 100%;
+            padding: 1rem;
+            border: 1px solid var(--light-gray);
+            border-radius: var(--border-radius);
+            resize: vertical;
+            min-height: 80px;
+            margin-bottom: 1rem;
+            font-family: inherit;
+        }
+        
+        .btn-view-feedbacks {
+            width: 100%;
+            margin-top: 1rem;
+            background: var(--gradient-secondary);
+            color: var(--white);
+        }
+        
+        .btn-view-feedbacks:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow);
+        }
+
+        .text-danger small {
+        color: #e74c3c;
+        }
+
+        .alert.alert-danger {
+        background: #f8d7da;
+        padding: 10px;
+        border-radius: 5px;
+        margin-bottom: 10px;
+        }
+
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .detail-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .info-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .action-buttons {
+                flex-direction: row;
+                flex-wrap: wrap;
+            }
+            
+            .btn-detail {
+                flex: 1;
+                min-width: 140px;
+            }
+            
+            .pdf-content {
+                flex-direction: column;
+                gap: 1rem;
+                text-align: center;
+            }
+            
+            .pdf-actions {
+                justify-content: center;
+            }
+            
+            .nav-menu {
+                display: none;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .hero-title {
+                font-size: 2rem;
+            }
+            
+            .card-body {
+                padding: 1.5rem;
+            }
+            
+            .info-item {
+                flex-direction: column;
+                text-align: center;
+                gap: 0.5rem;
+            }
+            
+            .action-buttons {
+                flex-direction: column;
+            }
+            
+            .btn-detail {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Background Animation -->
+    <div class="background-animation">
+        <div class="floating-shape shape-1"></div>
+        <div class="floating-shape shape-2"></div>
+        <div class="floating-shape shape-3"></div>
+    </div>
+
+    <!-- Header -->
+    <header class="header">
+        <div class="nav-container">
+            <a href="/home" class="logo">
+                <div class="logo-icon">G</div>
+                <span>GalAI</span>
+            </a>
+            
+            <nav class="nav-menu">
+                <a href="{% url 'oeuvres' %}" class="nav-link">Votre Collection</a>
+                <a href="#" class="nav-link">Galerie</a>
+                <a href="#" class="nav-link">Artistes</a>
+                <a href="#" class="nav-link">Expositions</a>
+                <a href="#" class="nav-link active">À propos</a>
+            </nav>
+            
+            <div class="nav-actions">
+                <a href="{% url 'login' %}" class="btn btn-outline">
+                    <i class="fas fa-user"></i>
+                    Connexion
+                </a>
+                <a href="{% url 'oeuvre_create' %}" class="btn btn-primary">
+                    <i class="fas fa-plus"></i>
+                    Créer
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <div class="container">
+            <!-- En-tête -->
+            <div class="detail-header">
+                <h1 class="hero-title">
+                    Détails de <span style="background: var(--gradient-primary); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">l'Œuvre</span>
+                </h1>
+                <p class="hero-subtitle">
+                    Découvrez tous les détails de cette création artistique
+                </p>
+            </div>
+
+            <!-- Carte principale -->
+            <div class="main-card">
+                <div class="card-header">
+                    <i class="fas fa-info-circle"></i>
+                    <h3>Détails de l'Œuvre</h3>
+                </div>
+                
+                <div class="card-body">
+                    <div class="detail-grid">
+                        <!-- Colonne gauche - Média et informations -->
+                        <div class="left-column">
+                            <!-- Section Média -->
+                            <div class="media-section">
+                                {% if oeuvre.media_file %}
+                                    {% if oeuvre.categorie == 'image' %}
+                                        <div class="image-viewer">
+                                            <img src="{{ oeuvre.media_file.url }}" 
+                                                 alt="{{ oeuvre.nom }}" 
+                                                 class="main-image"
+                                                 id="mainImage"
+                                                 onerror="this.src='{% static 'images/placeholder-image.jpg' %}'">
+                                        </div>
+                                    {% elif oeuvre.categorie == 'video' %}
+                                        <div class="video-player">
+                                            <video controls class="main-video" id="mainVideo" 
+                                                   poster="{% static 'images/video-poster.jpg' %}">
+                                                <source src="{{ oeuvre.media_file.url }}" type="video/mp4">
+                                                <source src="{{ oeuvre.media_file.url }}" type="video/webm">
+                                                Votre navigateur ne supporte pas la lecture vidéo.
+                                            </video>
+                                        </div>
+                                    {% elif oeuvre.categorie == 'musique' %}
+                                        <div class="audio-player">
+                                            <div class="audio-header">
+                                                <div class="audio-cover">
+                                                    <i class="fas fa-music"></i>
+                                                </div>
+                                                <div class="audio-details">
+                                                    <h3 class="track-title">{{ oeuvre.nom }}</h3>
+                                                    <p class="track-artist">
+                                                        {% if oeuvre.auteur %}
+                                                            {{ oeuvre.auteur.prenom }} {{ oeuvre.auteur.nom }}
+                                                        {% else %}
+                                                            Artiste GalAI
+                                                        {% endif %}
+                                                    </p>
+                                                </div>
+                                            </div>
+                                            <audio controls class="main-audio" id="mainAudio">
+                                                <source src="{{ oeuvre.media_file.url }}" type="audio/mpeg">
+                                                <source src="{{ oeuvre.media_file.url }}" type="audio/wav">
+                                                Votre navigateur ne supporte pas la lecture audio.
+                                            </audio>
+                                        </div>
+                                    {% endif %}
+                                {% else %}
+                                    <div class="no-media-placeholder">
+                                        <i class="fas fa-image"></i>
+                                        <h3>Aucun média disponible</h3>
+                                        <p>Cette œuvre ne contient pas de fichier média</p>
+                                    </div>
+                                {% endif %}
+                            </div>
+
+                            <!-- Section Informations -->
+                            <div class="info-section">
+                                <div class="info-header">
+                                    <h1 class="oeuvre-title">{{ oeuvre.nom }}</h1>
+                                    <div class="badge-container">
+                                        <span class="category-badge {{ oeuvre.categorie }}">
+                                            {% if oeuvre.categorie == 'image' %}🖼️ Image
+                                            {% elif oeuvre.categorie == 'video' %}🎥 Vidéo
+                                            {% elif oeuvre.categorie == 'musique' %}🎵 Musique
+                                            {% elif oeuvre.categorie == 'mosaique' %}🧩 Mosaïque
+                                            {% else %}🗿 Sculpture{% endif %}
+                                        </span>
+                                        <span class="method-badge {{ oeuvre.methode_creation }}">
+                                            {% if oeuvre.methode_creation == 'ia' %}🤖 Généré par IA
+                                            {% else %}📤 Upload Classique{% endif %}
+                                        </span>
+                                    </div>
+                                </div>
+
+                                <div class="info-grid">
+                                    <div class="info-item">
+                                        <div class="info-icon">
+                                            <i class="fas fa-calendar-alt"></i>
+                                        </div>
+                                        <div class="info-content">
+                                            <div class="info-label">Date de création</div>
+                                            <div class="info-value">{{ oeuvre.date_creation|date:"d F Y" }}</div>
+                                        </div>
+                                    </div>
+
+                                    <div class="info-item">
+                                        <div class="info-icon">
+                                            <i class="fas fa-user-circle"></i>
+                                        </div>
+                                        <div class="info-content">
+                                            <div class="info-label">Artiste</div>
+                                            <div class="info-value">
+                                                {% if oeuvre.auteur %}
+                                                    {{ oeuvre.auteur.prenom }} {{ oeuvre.auteur.nom }}
+                                                {% else %}
+                                                    <em>Non spécifié</em>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="info-item">
+                                        <div class="info-icon">
+                                            <i class="fas fa-tag"></i>
+                                        </div>
+                                        <div class="info-content">
+                                            <div class="info-label">Prix</div>
+                                            <div class="info-value price">{{ oeuvre.prix }} €</div>
+                                        </div>
+                                    </div>
+
+                                    <div class="info-item">
+                                        <div class="info-icon">
+                                            <i class="fas fa-magic"></i>
+                                        </div>
+                                        <div class="info-content">
+                                            <div class="info-label">Méthode</div>
+                                            <div class="info-value">{{ oeuvre.get_methode_creation_display }}</div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                {% if oeuvre.description %}
+                                <div class="description-section">
+                                    <h4>
+                                        <i class="fas fa-align-left"></i>
+                                        Description
+                                    </h4>
+                                    <div class="description-content">
+                                        {{ oeuvre.description|linebreaks }}
+                                    </div>
+                                </div>
+                                {% endif %}
+
+                                {% if oeuvre.prompt_ia %}
+                                <div class="description-section">
+                                    <h4>
+                                        <i class="fas fa-robot"></i>
+                                        Prompt IA
+                                    </h4>
+                                    <div class="description-content">
+                                        <div class="prompt-content">
+                                            "{{ oeuvre.prompt_ia }}"
+                                        </div>
+                                    </div>
+                                </div>
+                                {% endif %}
+
+                                <!-- Section PDF -->
+                                {% if oeuvre.pdf_file %}
+                                <div class="pdf-section">
+                                    <div class="pdf-header">
+                                        <i class="fas fa-file-pdf"></i>
+                                        <h4>Documentation</h4>
+                                    </div>
+                                    <div class="pdf-content">
+                                        <div class="pdf-info">
+                                            <div class="pdf-details">
+                                                <div class="pdf-name">{{ oeuvre.pdf_file.name }}</div>
+                                                <div class="pdf-size">
+                                                    {% if oeuvre.pdf_file.size %}
+                                                        {{ oeuvre.pdf_file.size|filesizeformat }}
+                                                    {% endif %}
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="pdf-actions">
+                                            <a href="{{ oeuvre.pdf_file.url }}" target="_blank" class="btn-detail btn-pdf">
+                                                <i class="fas fa-eye"></i>
+                                                Voir PDF
+                                            </a>
+                                            <a href="{{ oeuvre.pdf_file.url }}" download class="btn-detail btn-outline">
+                                                <i class="fas fa-download"></i>
+                                                Télécharger
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <!-- Colonne droite - Actions et évaluations -->
+                        <div class="right-column">
+                            <!-- Section Actions -->
+                            <div class="actions-section">
+                                <div class="price-display">
+                                    <span class="price">{{ oeuvre.prix }} €</span>
+                                    <span class="price-note">Prix TTC</span>
+                                </div>
+                                
+                               <button class="btn-detail btn-order" onclick="commanderOeuvre('{{ oeuvre.idOeuvres }}')">
+    <i class="fas fa-shopping-bag"></i>
+    Order now
+</button>
+
+                                <div class="action-buttons">
+                                    {% if oeuvre.media_file %}
+                                    <a href="{{ oeuvre.media_file.url }}" download class="btn-detail btn-primary">
+                                        <i class="fas fa-download"></i>
+                                        Télécharger
+                                    </a>
+                                    {% endif %}
+                                    <button class="btn-detail btn-outline" onclick="shareOeuvre()">
+                                        <i class="fas fa-share-alt"></i>
+                                        Partager
+                                    </button>
+                                    <button class="btn-detail btn-outline" id="favoriteBtn">
+                                        <i class="far fa-heart"></i>
+                                        Favoris
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Section Évaluations -->
+                            <div class="ratings-section">
+                                <div class="rating-overview">
+                                    <div class="rating-score">
+                                        <span class="score">4.8</span>
+                                        <div class="stars">
+                                            <i class="fas fa-star active"></i>
+                                            <i class="fas fa-star active"></i>
+                                            <i class="fas fa-star active"></i>
+                                            <i class="fas fa-star active"></i>
+                                            <i class="fas fa-star"></i>
+                                        </div>
+                                        <span class="rating-count">(24 évaluations)</span>
+                                    </div>
+                                </div>
+
+                                <div class="rating-form">
+                                    <!-- Replace `oeuvre.id` with your context variable name -->
+                                    <form 
+                                        action="{% url 'feedback_add' oeuvre.idOeuvres %}" 
+                                        method="POST" 
+                                        id="feedbackForm"
+                                    >
+                                        {% csrf_token %}
+
+                                        <h4>
+                                            <i class="fas fa-star"></i> Votre avis
+                                        </h4>
+
+
+
+                                        <!-- Hidden rating field -->
+                                        {{ feedback_form.note }}
+
+                                        <div class="star-rating">
+                                            <i class="far fa-star" data-rating="1" onclick="setRating(1)"></i>
+                                            <i class="far fa-star" data-rating="2" onclick="setRating(2)"></i>
+                                            <i class="far fa-star" data-rating="3" onclick="setRating(3)"></i>
+                                            <i class="far fa-star" data-rating="4" onclick="setRating(4)"></i>
+                                            <i class="far fa-star" data-rating="5" onclick="setRating(5)"></i>
+                                        </div>
+
+                                        <!-- 🟠 Error display for the rating -->
+                                        {% if feedback_form.note.errors %}
+                                            <div class="text-danger mt-1">
+                                                {% for error in feedback_form.note.errors %}
+                                                    <small>{{ error }}</small>
+                                                {% endfor %}
+                                            </div>
+                                        {% endif %}
+
+                                        <!-- Comment field -->
+                                        <div class="form-group">
+                                            {{ feedback_form.commentaire }}
+                                            {% if feedback_form.commentaire.errors %}
+                                                <div class="text-danger">
+                                                    {% for error in feedback_form.commentaire.errors %}
+                                                        <small>{{ error }}</small>
+                                                    {% endfor %}
+                                                </div>
+                                            {% endif %}
+                                        </div>
+                                        {% if user %}
+                                        <button type="submit" class="btn-detail btn-primary">
+                                            <i class="fas fa-paper-plane"></i> Publier l'évaluation
+                                        </button>
+                                        {% endif %}
+                                    </form>
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+    <!-- Feedback Section -->
+<section class="feedback-section">
+    <div class="container">
+        <div class="feedback-header">
+            <h2 class="section-title">
+                <i class="fas fa-comments"></i>
+                Community Feedback
+            </h2>
+            <div class="header-actions">
+                <p class="section-subtitle">What our community thinks about this artwork</p>
+                <button class="btn-analysis" onclick="openAnalysisModal()">
+                    <i class="fas fa-chart-bar"></i>
+                    View Analysis
+                </button>
+            </div>        
+        </div>
+
+        <!-- Feedback Grid -->
+        <div class="feedback-grid">
+            {% if feedbacks %}
+                {% for feedback in feedbacks %}
+                    <div class="feedback-card">
+                        <div class="feedback-header">
+                            <div class="user-info">
+                                <div class="user-avatar" style="background: linear-gradient(135deg, #6C63FF, #FF6584);">
+                                    <span>{{ feedback.user.nom|slice:":2"|upper }}</span>
+                                </div>
+                                <div class="user-details">
+                                    <h4>{{ feedback.user.nom }}</h4>
+                                    <span class="user-role">{{ feedback.user.role|default:"Community Member" }}</span>
+                                </div>
+                            </div>
+                            <div class="rating">
+                                <div class="stars">
+                                       {% for _ in "12345"|make_list %}
+                                            {% if forloop.counter <= feedback.note %}
+                                                <i class="fas fa-star"></i>
+                                            {% else %}
+                                                <i class="far fa-star"></i>
+                                            {% endif %}
+                                        {% endfor %}
+                                </div>
+                                <span class="rating-date">{{ feedback.date|date:"d M Y" }}</span>
+                            </div>
+                        </div>
+                        <div class="feedback-content">
+                            <p>{{ feedback.commentaire }}</p>
+                        </div>
+                        {% if user == feedback.user %}
+                        <div class="feedback-owner-actions">
+                            <button class="action-btn edit-btn" onclick="openEditModal('{{feedback.idFeedback}}', '{{ feedback.note}}', '{{feedback.commentaire}}')">
+                                <i class="fas fa-edit"></i> Edit
+                            </button>
+                            <button 
+                                class="btn btn-danger"
+                                onclick="openDeleteModal('{{ feedback.idFeedback }}')">
+                                <i class="fas fa-trash"></i> Delete
+                            </button>
+                        </div>
+                        {% endif %}
+                    </div>
+                {% endfor %}
+            {% else %}
+                <p>No feedbacks for this artwork yet. Be the first to leave a review!</p>
+            {% endif %}
+        </div>
+
+    </div>
+</section>
+
+<!-- Feedback Analysis Modal -->
+<div class="modal-overlay" id="analysisModal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3><i class="fas fa-chart-bar"></i> Feedback Analysis</h3>
+      <button class="modal-close" onclick="closeAnalysisModal()">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+
+    <div class="modal-body">
+
+      <!-- Average Rating -->
+      <div class="analysis-section avg-rating">
+        <h4>Average Rating</h4>
+        <div class="stars">
+          {% for i in "12345"|make_list %}
+            {% if i|add:'0' <= analysis.avg_rating %}
+              <i class="fas fa-star"></i>
+            {% elif i|add:'-0.5' <= analysis.avg_rating %}
+              <i class="fas fa-star-half-alt"></i>
+            {% else %}
+              <i class="far fa-star"></i>
+            {% endif %}
+          {% endfor %}
+          <span class="avg-value">({{ analysis.avg_rating|floatformat:1 }}/5)</span>
+        </div>
+      </div>
+
+      <!-- Sentiment Analysis -->
+      <div class="analysis-section sentiment-section">
+        <h4>Sentiment Overview</h4>
+        <div class="sentiment-bar">
+          <div class="sentiment-fill positive" style="width: {{ analysis.sentiment.positive }}%"></div>
+          <div class="sentiment-fill neutral" style="width: {{ analysis.sentiment.neutral }}%"></div>
+          <div class="sentiment-fill negative" style="width: {{ analysis.sentiment.negative }}%"></div>
+        </div>
+        <div class="sentiment-labels">
+          <span class="positive">😊 Positive: {{ analysis.sentiment.positive }}%</span>
+          <span class="neutral">😐 Neutral: {{ analysis.sentiment.neutral }}%</span>
+          <span class="negative">😞 Negative: {{ analysis.sentiment.negative }}%</span>
+        </div>
+      </div>
+
+        <!-- Rating Distribution -->
+        <div class="analysis-section">
+        <h4>Rating Distribution</h4>
+        <div class="rating-distribution">
+            {% for item in rating_list %}
+            <div class="rating-bar">
+                <span class="rating-label">{{ item.star }} ★</span>
+                <div class="rating-progress">
+                <div class="rating-fill" style="width: {{ item.value }}%"></div>
+                </div>
+                <span class="rating-value">{{ item.value }}%</span>
+            </div>
+            {% endfor %}
+        </div>
+        </div>
+
+      <!-- Top Keywords -->
+      <div class="analysis-section">
+        <h4>Top Keywords</h4>
+        {% if analysis.top_keywords %}
+          <div class="keywords-cloud">
+            {% for word in analysis.top_keywords %}
+              <span class="keyword">{{ word }}</span>
+            {% endfor %}
+          </div>
+        {% else %}
+          <p class="no-keywords">No significant keywords found.</p>
+        {% endif %}
+      </div>
+
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeAnalysisModal()">Close</button>
+      <button class="btn btn-primary"><i class="fas fa-download"></i> Export Report</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- Edit Feedback Modal -->
+<div class="modal-overlay" id="editModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>
+                <i class="fas fa-edit"></i>
+                Edit Your Feedback
+            </h3>
+            <button class="modal-close" onclick="closeEditModal()">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        
+        <div class="modal-body">
+            <form id="editFeedbackForm" method="POST">
+                {% csrf_token %}
+                <input type="hidden" name="feedback_id" id="editFeedbackId">
+                
+                <!-- Rating Section -->
+                <div class="form-group">
+                    <label>Your Rating *</label>
+                    <div class="star-rating-editable">
+                        <i class="far fa-star" data-rating="1" onclick="setEditRating(1)"></i>
+                        <i class="far fa-star" data-rating="2" onclick="setEditRating(2)"></i>
+                        <i class="far fa-star" data-rating="3" onclick="setEditRating(3)"></i>
+                        <i class="far fa-star" data-rating="4" onclick="setEditRating(4)"></i>
+                        <i class="far fa-star" data-rating="5" onclick="setEditRating(5)"></i>
+                    </div>
+                    <input type="hidden" name="note" id="editNote" required>
+                    <div class="error-message" id="ratingError"></div>
+                </div>
+
+                <!-- Comment Section -->
+                <div class="form-group">
+                    <label for="editCommentaire">Your Comment *</label>
+                    <textarea 
+                        name="commentaire" 
+                        id="editCommentaire" 
+                        class="rating-comment"
+                        placeholder="Partagez votre expérience avec cette œuvre..."
+                        rows="4"
+                        minlength="10"
+                        maxlength="500"
+                        required
+                    ></textarea>
+                    <div class="char-counter">
+                        <span id="charCount">0</span>/500 characters
+                    </div>
+                    <div class="error-message" id="commentError"></div>
+                </div>
+
+                <!-- Validation Summary -->
+                <div class="error-message" id="formError" style="display: none;"></div>
+            </form>
+        </div>
+
+        <div class="modal-footer">
+            <button type="button" class="btn btn-outline" onclick="closeEditModal()">
+                Cancel
+            </button>
+            <button type="button" class="btn btn-primary" onclick="submitEditForm()">
+                <i class="fas fa-save"></i>
+                Update Feedback
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div class="modal-overlay" id="deleteModal">
+    <div class="modal-content">
+        {% csrf_token %}
+        <div class="modal-header">
+            <h3>
+                <i class="fas fa-exclamation-triangle"></i>
+                Delete Feedback
+            </h3>
+            <button class="modal-close" onclick="closeDeleteModal()">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        
+        <div class="modal-body">
+            <div class="delete-confirmation">
+                <div class="warning-icon">
+                    <i class="fas fa-trash"></i>
+                </div>
+                <div class="warning-content">
+                    <h4>Are you sure you want to delete this feedback?</h4>
+                    <p>This action cannot be undone. Your review and rating will be permanently removed from this artwork.</p>
+                    <div class="feedback-preview" id="deletePreview">
+                        <!-- Preview will be populated dynamically -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="modal-footer">
+            <button type="button" class="btn btn-outline" onclick="closeDeleteModal()">
+                Cancel
+            </button>
+            <button type="button" class="btn btn-danger" onclick="confirmDelete()">
+                <i class="fas fa-trash"></i>
+                Delete Forever
+            </button>
+        </div>
+    </div>
+</div>
+<style>
+    /* Feedback Section Styles */
+    .feedback-section {
+        padding: 80px 0;
+        background: var(--light);
+        position: relative;
+    }
+
+    .feedback-header {
+        text-align: center;
+        margin-bottom: 50px;
+    }
+
+    .section-title {
+        font-size: 2.5rem;
+        font-weight: 700;
+        margin-bottom: 1rem;
+        background: var(--gradient-primary);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 15px;
+    }
+
+    .section-subtitle {
+        font-size: 1.1rem;
+        color: var(--dark-gray);
+        max-width: 500px;
+        margin: 0 auto;
+    }
+
+    /* Feedback Stats */
+    .feedback-stats {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 25px;
+        margin-bottom: 50px;
+    }
+
+    .stat-card {
+        background: var(--white);
+        padding: 30px;
+        border-radius: var(--border-radius-lg);
+        box-shadow: var(--shadow);
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        transition: var(--transition);
+        border: 1px solid var(--light-gray);
+    }
+
+    .stat-card:hover {
+        transform: translateY(-5px);
+        box-shadow: var(--shadow-lg);
+    }
+
+    .stat-icon {
+        width: 60px;
+        height: 60px;
+        border-radius: var(--border-radius);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 24px;
+        color: var(--white);
+        background: var(--gradient-primary);
+    }
+
+    .stat-info {
+        flex: 1;
+    }
+
+    .stat-value {
+        font-size: 2rem;
+        font-weight: 700;
+        color: var(--dark);
+        margin-bottom: 5px;
+    }
+
+    .stat-label {
+        color: var(--dark-gray);
+        font-size: 0.9rem;
+        margin-bottom: 8px;
+    }
+
+    .stars {
+        display: flex;
+        gap: 2px;
+    }
+
+    .stars i {
+        color: #FFD700;
+        font-size: 14px;
+    }
+
+    .stat-trend {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        font-size: 0.8rem;
+        font-weight: 500;
+    }
+
+    .stat-trend.positive {
+        color: var(--success);
+    }
+
+    .progress-bar {
+        width: 100%;
+        height: 6px;
+        background: var(--light-gray);
+        border-radius: 3px;
+        overflow: hidden;
+        margin-top: 8px;
+    }
+
+    .progress-fill {
+        height: 100%;
+        background: var(--gradient-primary);
+        border-radius: 3px;
+        transition: width 1s ease-in-out;
+    }
+
+    /* Feedback Grid */
+    .feedback-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+        gap: 25px;
+        margin-bottom: 40px;
+    }
+
+    .feedback-card {
+        background: var(--white);
+        border-radius: var(--border-radius-lg);
+        padding: 25px;
+        box-shadow: var(--shadow);
+        border: 1px solid var(--light-gray);
+        transition: var(--transition);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .feedback-card:hover {
+        transform: translateY(-3px);
+        box-shadow: var(--shadow-lg);
+    }
+
+    .feedback-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 4px;
+        height: 100%;
+        background: var(--gradient-primary);
+    }
+
+    .feedback-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 15px;
+    }
+
+    .user-info {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .user-avatar {
+        width: 45px;
+        height: 45px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--white);
+        font-weight: 600;
+        font-size: 14px;
+    }
+
+    .user-details h4 {
+        margin: 0 0 4px 0;
+        font-size: 1rem;
+        font-weight: 600;
+    }
+
+    .user-role {
+        font-size: 0.8rem;
+        color: var(--dark-gray);
+    }
+
+    .rating {
+        text-align: right;
+    }
+
+    .rating .stars {
+        margin-bottom: 5px;
+    }
+
+    .rating-date {
+        font-size: 0.8rem;
+        color: var(--dark-gray);
+    }
+
+    .feedback-content {
+        margin-bottom: 20px;
+    }
+
+    .feedback-content p {
+        color: var(--dark);
+        line-height: 1.6;
+        margin: 0;
+    }
+
+    .feedback-meta {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding-top: 15px;
+        border-top: 1px solid var(--light-gray);
+    }
+
+    .feedback-actions {
+        display: flex;
+        gap: 15px;
+    }
+
+    .action-btn {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        background: none;
+        border: none;
+        color: var(--dark-gray);
+        cursor: pointer;
+        transition: var(--transition);
+        padding: 5px 10px;
+        border-radius: var(--border-radius);
+        font-size: 0.8rem;
+    }
+
+    .action-btn:hover {
+        background: var(--primary-light);
+        color: var(--primary);
+    }
+
+    .algorithm-mention,
+    .purchase-badge {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 0.8rem;
+        color: var(--dark-gray);
+        background: var(--light-gray);
+        padding: 5px 10px;
+        border-radius: 20px;
+    }
+
+    .purchase-badge {
+        background: var(--primary-light);
+        color: var(--primary);
+    }
+
+    /* Load More Section */
+    .load-more-section {
+        text-align: center;
+        margin-bottom: 50px;
+    }
+
+    .btn-load-more {
+        padding: 12px 30px;
+        border: 2px solid var(--primary);
+        color: var(--primary);
+        background: transparent;
+    }
+
+    .btn-load-more:hover {
+        background: var(--primary);
+        color: var(--white);
+    }
+
+    /* Feedback CTA */
+    .feedback-cta {
+        background: var(--white);
+        border-radius: var(--border-radius-lg);
+        padding: 40px;
+        box-shadow: var(--shadow-lg);
+        display: grid;
+        grid-template-columns: 2fr 1fr;
+        gap: 40px;
+        align-items: center;
+        position: relative;
+        overflow: hidden;
+        border: 1px solid var(--light-gray);
+    }
+
+    .cta-content h3 {
+        font-size: 1.8rem;
+        margin-bottom: 10px;
+        color: var(--dark);
+    }
+
+    .cta-content p {
+        color: var(--dark-gray);
+        margin-bottom: 25px;
+        font-size: 1rem;
+    }
+
+    .cta-visual {
+        position: relative;
+        height: 150px;
+    }
+
+    .floating-art-elements {
+        position: relative;
+        width: 100%;
+        height: 100%;
+    }
+
+    .art-element {
+        position: absolute;
+        border-radius: var(--border-radius);
+        opacity: 0.7;
+        animation: float-element 8s ease-in-out infinite;
+    }
+
+    .element-1 {
+        width: 60px;
+        height: 60px;
+        background: var(--gradient-primary);
+        top: 20px;
+        left: 20px;
+        animation-delay: 0s;
+    }
+
+    .element-2 {
+        width: 40px;
+        height: 40px;
+        background: var(--gradient-secondary);
+        top: 60px;
+        right: 40px;
+        animation-delay: -2s;
+    }
+
+    .element-3 {
+        width: 50px;
+        height: 50px;
+        background: var(--accent);
+        bottom: 20px;
+        left: 50%;
+        animation-delay: -4s;
+    }
+
+    /* Header Actions */
+    .header-actions {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-top: 10px;
+        flex-wrap: wrap;
+        gap: 15px;
+    }
+
+    .btn-analysis {
+        background: var(--gradient-primary);
+        color: white;
+        border: none;
+        padding: 10px 20px;
+        border-radius: var(--border-radius);
+        font-weight: 600;
+        cursor: pointer;
+        transition: var(--transition);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 14px;
+        box-shadow: 0 4px 15px rgba(108, 99, 255, 0.3);
+    }
+
+    .btn-analysis:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(108, 99, 255, 0.4);
+    }
+
+    /* Modal Styles */
+    /* Fix for modal display */
+    .modal-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.7);
+        backdrop-filter: blur(5px);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        z-index: 10000;
+        padding: 20px;
+        opacity: 0;
+        transition: opacity 0.3s ease;
+    }
+
+    .modal-overlay.active {
+        display: flex !important;
+        opacity: 1;
+    }
+
+    .modal-content {
+        background: var(--white);
+        border-radius: var(--border-radius-lg);
+        box-shadow: var(--shadow-lg);
+        max-width: 800px;
+        width: 100%;
+        max-height: 90vh;
+        overflow-y: auto;
+        transform: scale(0.9);
+        transition: transform 0.3s ease;
+    }
+
+    .modal-overlay.active .modal-content {
+        transform: scale(1);
+    }
+
+    /* Ensure modals are above everything */
+    #analysisModal,
+    #editModal,
+    #deleteModal {
+        z-index: 10001;
+    }
+
+    .modal-overlay.active .modal-content {
+        transform: scale(1);
+    }
+
+    .modal-header {
+        padding: 25px 30px;
+        border-bottom: 1px solid var(--light-gray);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        background: var(--gradient-primary);
+        color: white;
+        border-radius: var(--border-radius-lg) var(--border-radius-lg) 0 0;
+    }
+
+    .modal-header h3 {
+        margin: 0;
+        font-size: 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .modal-close {
+        background: none;
+        border: none;
+        color: white;
+        font-size: 1.2rem;
+        cursor: pointer;
+        padding: 5px;
+        border-radius: 50%;
+        width: 35px;
+        height: 35px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: var(--transition);
+    }
+
+    .modal-close:hover {
+        background: rgba(255, 255, 255, 0.2);
+    }
+
+    .modal-body {
+        padding: 30px;
+    }
+
+    .modal-footer {
+        padding: 20px 30px;
+        border-top: 1px solid var(--light-gray);
+        display: flex;
+        gap: 15px;
+        justify-content: flex-end;
+    }
+
+    /* Analysis Overview */
+    .analysis-overview {
+        margin-bottom: 30px;
+    }
+
+    .overview-card {
+        background: var(--light-gray);
+        padding: 25px;
+        border-radius: var(--border-radius);
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        border-left: 4px solid var(--primary);
+    }
+
+    .overview-icon {
+        width: 60px;
+        height: 60px;
+        background: var(--gradient-primary);
+        border-radius: var(--border-radius);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 1.5rem;
+    }
+
+    .overview-content {
+        flex: 1;
+    }
+
+    .overview-content h4 {
+        margin: 0 0 8px 0;
+        color: var(--dark);
+    }
+
+    .overview-content p {
+        margin: 0 0 15px 0;
+        color: var(--dark-gray);
+    }
+
+    .sentiment-meter {
+        height: 8px;
+        background: var(--light-gray);
+        border-radius: 4px;
+        overflow: hidden;
+        display: flex;
+        margin-bottom: 8px;
+    }
+
+    .sentiment-fill {
+        height: 100%;
+        transition: width 0.5s ease;
+    }
+
+    .sentiment-fill.positive {
+        background: var(--success);
+    }
+
+    .sentiment-fill.neutral {
+        background: var(--warning);
+    }
+
+    .sentiment-fill.negative {
+        background: var(--danger);
+    }
+
+    .sentiment-labels {
+        display: flex;
+        justify-content: space-between;
+        font-size: 0.8rem;
+        color: var(--dark-gray);
+    }
+
+    /* Analysis Sections */
+    .analysis-section {
+        margin-bottom: 30px;
+        padding-bottom: 25px;
+        border-bottom: 1px solid var(--light-gray);
+    }
+
+    .analysis-section:last-child {
+        border-bottom: none;
+        margin-bottom: 0;
+    }
+
+    .analysis-section h4 {
+        margin: 0 0 20px 0;
+        color: var(--dark);
+        font-size: 1.2rem;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    /* Rating Distribution */
+    .rating-distribution {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .rating-bar {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+    }
+
+    .rating-label {
+        width: 60px;
+        font-size: 0.9rem;
+        color: var(--dark);
+    }
+
+    .rating-progress {
+        flex: 1;
+        height: 12px;
+        background: var(--light-gray);
+        border-radius: 6px;
+        overflow: hidden;
+    }
+
+    .rating-fill {
+        height: 100%;
+        background: var(--gradient-primary);
+        border-radius: 6px;
+        transition: width 0.5s ease;
+    }
+
+    .rating-count {
+        width: 40px;
+        text-align: right;
+        font-size: 0.9rem;
+        font-weight: 600;
+        color: var(--dark);
+    }
+
+    /* Keywords Cloud */
+    .keywords-cloud {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .keyword {
+        padding: 8px 15px;
+        background: var(--primary-light);
+        color: var(--primary);
+        border-radius: 20px;
+        font-weight: 500;
+        transition: var(--transition);
+    }
+
+    .keyword:hover {
+        background: var(--primary);
+        color: white;
+        transform: translateY(-2px);
+    }
+
+    .keyword.large {
+        font-size: 1.1rem;
+        padding: 10px 18px;
+    }
+
+    .keyword.medium {
+        font-size: 1rem;
+    }
+
+    .keyword.small {
+        font-size: 0.9rem;
+        padding: 6px 12px;
+    }
+
+    /* Demographics */
+    .demographics-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 20px;
+    }
+
+    .demographic-item {
+        text-align: center;
+        padding: 20px;
+        background: var(--light-gray);
+        border-radius: var(--border-radius);
+        transition: var(--transition);
+    }
+
+    .demographic-item:hover {
+        transform: translateY(-3px);
+        box-shadow: var(--shadow);
+    }
+
+    .demo-icon {
+        width: 50px;
+        height: 50px;
+        background: var(--gradient-primary);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        margin: 0 auto 12px;
+        font-size: 1.2rem;
+    }
+
+    .demo-value {
+        display: block;
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: var(--dark);
+        margin-bottom: 5px;
+    }
+
+    .demo-label {
+        font-size: 0.9rem;
+        color: var(--dark-gray);
+    }
+
+    /* Metrics Grid */
+    .metrics-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: 20px;
+    }
+
+    .metric-card {
+        text-align: center;
+        padding: 20px;
+        background: var(--light-gray);
+        border-radius: var(--border-radius);
+        transition: var(--transition);
+    }
+
+    .metric-card:hover {
+        transform: translateY(-3px);
+        box-shadow: var(--shadow);
+    }
+
+    .metric-value {
+        font-size: 2rem;
+        font-weight: 700;
+        color: var(--primary);
+        margin-bottom: 5px;
+    }
+
+    .metric-label {
+        font-size: 0.9rem;
+        color: var(--dark-gray);
+        margin-bottom: 8px;
+    }
+
+    .metric-unit {
+        font-size: 0.8rem;
+        color: var(--dark-gray);
+        margin-bottom: 8px;
+    }
+
+    .metric-trend {
+        font-size: 0.8rem;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+    }
+
+    .metric-trend.positive {
+        color: var(--success);
+    }
+
+    /* Responsive Design */
+    @media (max-width: 768px) {
+        .header-actions {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .modal-content {
+            margin: 10px;
+            max-height: 95vh;
+        }
+
+        .modal-body {
+            padding: 20px;
+        }
+
+        .overview-card {
+            flex-direction: column;
+            text-align: center;
+        }
+
+        .demographics-grid,
+        .metrics-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        .modal-footer {
+            flex-direction: column;
+        }
+
+        .modal-footer .btn {
+            width: 100%;
+        }
+    }
+    /* Feedback Actions */
+    .feedback-actions {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding-top: 15px;
+        border-top: 1px solid var(--light-gray);
+        margin-top: 15px;
+    }
+
+    .action-btn {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        background: none;
+        border: none;
+        color: var(--dark-gray);
+        cursor: pointer;
+        transition: var(--transition);
+        padding: 6px 12px;
+        border-radius: var(--border-radius);
+        font-size: 0.8rem;
+    }
+
+    .action-btn:hover {
+        background: var(--primary-light);
+        color: var(--primary);
+    }
+
+    .feedback-owner-actions {
+        display: flex;
+        gap: 8px;
+    }
+
+    .edit-btn {
+        color: var(--primary);
+    }
+
+    .edit-btn:hover {
+        background: var(--primary-light);
+    }
+
+    .delete-btn {
+        color: var(--danger);
+    }
+
+    .delete-btn:hover {
+        background: rgba(239, 68, 68, 0.1);
+    }
+
+    /* Edit Modal Specific Styles */
+    .star-rating-editable {
+        display: flex;
+        gap: 5px;
+        margin: 10px 0;
+    }
+
+    .star-rating-editable i {
+        font-size: 2rem;
+        color: #ddd;
+        cursor: pointer;
+        transition: var(--transition);
+    }
+
+    .star-rating-editable i.active,
+    .star-rating-editable i:hover {
+        color: #FFD700;
+    }
+
+    .star-rating-editable i:hover ~ i {
+        color: #ddd;
+    }
+
+    .form-group {
+        margin-bottom: 20px;
+    }
+
+    .form-group label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: 600;
+        color: var(--dark);
+    }
+
+    .rating-comment {
+        width: 100%;
+        padding: 12px;
+        border: 2px solid var(--light-gray);
+        border-radius: var(--border-radius);
+        resize: vertical;
+        font-family: inherit;
+        transition: var(--transition);
+    }
+
+    .rating-comment:focus {
+        outline: none;
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px rgba(108, 99, 255, 0.1);
+    }
+
+    .char-counter {
+        text-align: right;
+        font-size: 0.8rem;
+        color: var(--dark-gray);
+        margin-top: 5px;
+    }
+
+    .error-message {
+        color: var(--danger);
+        font-size: 0.8rem;
+        margin-top: 5px;
+        display: none;
+    }
+
+    /* Delete Modal Specific Styles */
+    .delete-confirmation {
+        text-align: center;
+        padding: 20px 0;
+    }
+
+    .warning-icon {
+        width: 80px;
+        height: 80px;
+        background: rgba(239, 68, 68, 0.1);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 20px;
+        color: var(--danger);
+        font-size: 2rem;
+    }
+
+    .warning-content h4 {
+        margin: 0 0 10px 0;
+        color: var(--dark);
+    }
+
+    .warning-content p {
+        color: var(--dark-gray);
+        margin-bottom: 20px;
+    }
+
+    .feedback-preview {
+        background: var(--light-gray);
+        padding: 15px;
+        border-radius: var(--border-radius);
+        text-align: left;
+        margin-top: 15px;
+    }
+
+    .preview-rating {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 10px;
+    }
+
+    .preview-comment {
+        color: var(--dark);
+        line-height: 1.5;
+    }
+
+    .btn-danger {
+        background: var(--danger);
+        color: white;
+        border: none;
+    }
+
+    .btn-danger:hover {
+        background: #dc2626;
+        transform: translateY(-1px);
+    }
+
+    /* Modal Responsive */
+    @media (max-width: 768px) {
+        .feedback-actions {
+            flex-direction: column;
+            gap: 10px;
+            align-items: flex-start;
+        }
+
+        .feedback-owner-actions {
+            width: 100%;
+            justify-content: flex-end;
+        }
+
+        .star-rating-editable i {
+            font-size: 1.5rem;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .modal-content {
+            margin: 10px;
+        }
+
+        .feedback-owner-actions {
+            flex-direction: column;
+        }
+
+        .action-btn {
+            width: 100%;
+            justify-content: center;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .demographics-grid,
+        .metrics-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .rating-bar {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 8px;
+        }
+
+        .rating-progress {
+            width: 100%;
+        }
+    }
+
+    @keyframes float-element {
+        0%, 100% {
+            transform: translateY(0) rotate(0deg);
+        }
+        50% {
+            transform: translateY(-15px) rotate(10deg);
+        }
+    }
+
+    /* Responsive Design */
+    @media (max-width: 768px) {
+        .feedback-stats {
+            grid-template-columns: 1fr;
+        }
+
+        .feedback-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .feedback-cta {
+            grid-template-columns: 1fr;
+            text-align: center;
+        }
+
+        .feedback-header {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 10px;
+        }
+
+        .rating {
+            text-align: left;
+        }
+
+        .section-title {
+            font-size: 2rem;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .feedback-section {
+            padding: 50px 0;
+        }
+
+        .feedback-card {
+            padding: 20px;
+        }
+
+        .feedback-cta {
+            padding: 30px 20px;
+        }
+
+        .stat-card {
+            padding: 20px;
+        }
+    }
+</style>
+    <script>
+    // ===== FONCTIONS INTERACTIVES =====
+// Modal Functions
+    /* function openAnalysisModal() {
+        const modal = document.getElementById('analysisModal');
+        modal.classList.add('active');
+        document.body.style.overflow = 'hidden';
+        
+        // Animate progress bars when modal opens
+        setTimeout(() => {
+            animateProgressBars();
+        }, 300);
+    }
+
+    function closeAnalysisModal() {
+        const modal = document.getElementById('analysisModal');
+        modal.classList.remove('active');
+        document.body.style.overflow = '';
+    }
+
+    // Close modal when clicking outside content
+    document.addEventListener('click', function(event) {
+        const modal = document.getElementById('analysisModal');
+        if (event.target === modal) {
+            closeAnalysisModal();
+        }
+    });
+
+    // Close modal with Escape key
+    document.addEventListener('keydown', function(event) {
+        if (event.key === 'Escape') {
+            closeAnalysisModal();
+        }
+    });
+
+    // Animate progress bars
+    function animateProgressBars() {
+        const progressBars = document.querySelectorAll('.rating-fill, .sentiment-fill');
+        progressBars.forEach(bar => {
+            const width = bar.style.width;
+            bar.style.width = '0%';
+            
+            setTimeout(() => {
+                bar.style.width = width;
+            }, 200);
+        });
+    }
+
+    // Export report functionality
+    document.querySelector('.modal-footer .btn-primary').addEventListener('click', function() {
+        // Simulate export functionality
+        const exportBtn = this;
+        const originalText = exportBtn.innerHTML;
+        
+        exportBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Exporting...';
+        exportBtn.disabled = true;
+        
+        setTimeout(() => {
+            alert('Analysis report exported successfully!');
+            exportBtn.innerHTML = originalText;
+            exportBtn.disabled = false;
+        }, 1500);
+    });
+    // Gestion des favoris
+    document.addEventListener('DOMContentLoaded', function() {
+        const favoriteBtn = document.getElementById('favoriteBtn');
+        setRating(document.getElementById("id_note").value)
+        if (favoriteBtn) {
+            favoriteBtn.addEventListener('click', function() {
+                const icon = this.querySelector('i');
+                if (icon.classList.contains('far')) {
+                    icon.className = 'fas fa-heart';
+                    this.style.background = 'var(--secondary)';
+                    this.style.color = 'var(--white)';
+                } else {
+                    icon.className = 'far fa-heart';
+                    this.style.background = '';
+                    this.style.color = '';
+                }
+            });
+        }
+    });
+ */
+    // Système d'évaluation
+    
+
+let selectedFeedbackId = null;
+let currentEditRating = null;
+let currentEditComment = null;
+
+        function setRating(rating) {
+            currentRating = rating;
+            document.getElementById("id_note").value = rating;
+            const stars = document.querySelectorAll(".star-rating i");
+
+            stars.forEach((star, index) => {
+                if (index < rating) {
+                    star.classList.remove("far");
+                    star.classList.add("fas", "text-warning");
+                } else {
+                    star.classList.remove("fas", "text-warning");
+                    star.classList.add("far");
+                }
+            });
+        }
+
+    function submitRating() {
+        const comment = document.querySelector('.rating-comment').value;
+        
+        if (currentRating === 0) {
+            alert('Veuillez sélectionner une note avant de soumettre votre évaluation.');
+            return;
+        }
+        
+        alert(`Merci pour votre évaluation !\n\nNote: ${currentRating} étoiles\nCommentaire: ${comment || 'Aucun commentaire'}`);
+        
+        // Réinitialiser le formulaire
+        setRating(0);
+        document.querySelector('.rating-comment').value = '';
+    }
+
+    function viewAllFeedbacks() {
+        alert('Affichage de tous les feedbacks - Fonctionnalité à implémenter !');
+    }
+
+    // Fonctions de commande et partage
+function commanderOeuvre(idOeuvres) {
+    // On crée l’URL Django en remplaçant l’ID dynamiquement
+    let url = "{% url 'add_to_cart' 0 %}".replace('0', idOeuvres);
+    window.location.href = url;
+}
+
+    function shareOeuvre() {
+        if (navigator.share) {
+            navigator.share({
+                title: '{{ oeuvre.nom }} - GalAI',
+                text: 'Découvrez cette œuvre sur GalAI',
+                url: window.location.href
+            });
+        } else {
+            // Fallback pour les navigateurs qui ne supportent pas l'API Web Share
+            navigator.clipboard.writeText(window.location.href).then(() => {
+                alert('Lien copié dans le presse-papier !');
+            });
+        }
+    }
+       // Analysis Modal Functions
+    function openAnalysisModal() {
+        console.log('Opening analysis modal'); // Debug log
+        const modal = document.getElementById('analysisModal');
+        if (modal) {
+            modal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+            
+            // Animate progress bars when modal opens
+            setTimeout(() => {
+                animateProgressBars();
+            }, 300);
+        } else {
+            console.error('Analysis modal not found');
+        }
+    }
+
+    function closeAnalysisModal() {
+        const modal = document.getElementById('analysisModal');
+        if (modal) {
+            modal.classList.remove('active');
+            document.body.style.overflow = '';
+        }
+    }
+
+    // Edit Modal Functions
+    function openEditModal(feedbackId, note, comment) {
+        console.log('Opening edit modal for feedback:', feedbackId);
+        console.log('note: ',note)
+        console.log('comment: ',comment)
+        selectedFeedbackId = feedbackId;
+        const modal = document.getElementById('editModal');
+        if (modal) {
+            modal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+            document.getElementById("editNote").value = note;
+            document.getElementById("editCommentaire").value = comment;
+            document.getElementById("editFeedbackId").value = feedbackId;
+            setEditRating(note)
+
+            // Update star UI
+            updateStarUI(note);
+
+           // Load existing feedback data
+            //loadFeedbackData(feedbackId);
+        } else {
+            console.error('Edit modal not found');
+        }
+    }
+
+    function closeEditModal() {
+        const modal = document.getElementById('editModal');
+        if (modal) {
+                currentFeedbackId = null;
+                currentRating = 0;
+            modal.classList.remove('active');
+            document.body.style.overflow = '';
+            resetEditForm();
+        }
+    }
+
+    // Set rating when a star is clicked
+    function setEditRating(rating) {
+        currentRating = rating;
+        document.getElementById("editNote").value = rating;
+        updateStarUI(rating);
+        document.getElementById("ratingError").textContent = "";
+    }
+
+    // Update the star icons visually
+    function updateStarUI(rating) {
+        const stars = document.querySelectorAll(".star-rating-editable i");
+        stars.forEach(star => {
+            if (parseInt(star.dataset.rating) <= rating) {
+                star.classList.add("fas");  // filled star
+                star.classList.remove("far"); // empty star
+            } else {
+                star.classList.add("far");
+                star.classList.remove("fas");
+            }
+        });
+    }
+
+    // Delete Modal Functions
+    function openDeleteModal(feedbackId) {
+        console.log('Opening delete modal for feedback:', feedbackId);
+        selectedFeedbackId = feedbackId;
+        const modal = document.getElementById('deleteModal');
+        if (modal) {
+            modal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+            
+            // Load feedback preview
+            loadDeletePreview(feedbackId);
+        } else {
+            console.error('Delete modal not found');
+        }
+    }
+
+    function closeDeleteModal() {
+        const modal = document.getElementById('deleteModal');
+        if (modal) {
+            modal.classList.remove('active');
+            document.body.style.overflow = '';
+            currentFeedbackId = null;
+        }
+    }
+
+    // Initialize when DOM is loaded
+    document.addEventListener('DOMContentLoaded', function() {
+        console.log('DOM loaded - initializing modals');
+        
+        // Add data-feedback-id attributes to cards for proper functionality
+        const feedbackCards = document.querySelectorAll('.feedback-card');
+        feedbackCards.forEach((card, index) => {
+            card.setAttribute('data-feedback-id', index + 1);
+        });
+
+        // Close modals when clicking outside
+        document.addEventListener('click', function(event) {
+            if (event.target.classList.contains('modal-overlay')) {
+                closeAnalysisModal();
+                closeEditModal();
+                closeDeleteModal();
+            }
+        });
+
+        // Close modals with Escape key
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Escape') {
+                closeAnalysisModal();
+                closeEditModal();
+                closeDeleteModal();
+            }
+        });
+
+        // Initialize export button
+        const exportBtn = document.querySelector('#analysisModal .btn-primary');
+        if (exportBtn) {
+            exportBtn.addEventListener('click', function() {
+                // Simulate export functionality
+                const originalText = this.innerHTML;
+                this.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Exporting...';
+                this.disabled = true;
+                
+                setTimeout(() => {
+                    alert('Analysis report exported successfully!');
+                    this.innerHTML = originalText;
+                    this.disabled = false;
+                }, 1500);
+            });
+        }
+
+        // Initialize character counter
+        const commentTextarea = document.getElementById('editCommentaire');
+        if (commentTextarea) {
+            commentTextarea.addEventListener('input', updateCharCount);
+        }
+    });
+
+    // Helper Functions
+    function animateProgressBars() {
+        const progressBars = document.querySelectorAll('.rating-fill, .sentiment-fill');
+        progressBars.forEach(bar => {
+            const width = bar.style.width;
+            bar.style.width = '0%';
+            
+            setTimeout(() => {
+                bar.style.width = width;
+            }, 200);
+        });
+    }
+
+    function loadFeedbackData(feedbackId) {
+        // Mock data - replace with actual API call
+        const feedbackData = {
+            1: { rating: 5, comment: "Absolutely stunning color palette! The AI has perfectly captured the essence of digital impressionism. The way the colors blend creates such an emotional depth." },
+            2: { rating: 4, comment: "The neural patterns in this piece are fascinating. You can really see how the algorithm has learned to create organic structures. The balance between chaos and order is perfectly executed." },
+            3: { rating: 5, comment: "This piece evokes such strong emotions. The digital brushstrokes feel almost human. I've added it to my personal collection - it's a perfect example of how AI can enhance artistic expression." }
+        };
+
+        const data = feedbackData[feedbackId];
+        if (data) {
+            setEditRating(data.rating);
+            document.getElementById('editCommentaire').value = data.comment;
+            document.getElementById('editFeedbackId').value = feedbackId;
+            updateCharCount();
+        }
+    }
+
+    function setEditRating(rating) {
+        currentEditRating = rating;
+        document.getElementById('editNote').value = rating;
+        
+        const stars = document.querySelectorAll('.star-rating-editable i');
+        stars.forEach((star, index) => {
+            if (index < rating) {
+                star.classList.remove('far');
+                star.classList.add('fas', 'active');
+            } else {
+                star.classList.remove('fas', 'active');
+                star.classList.add('far');
+            }
+        });
+        
+        document.getElementById('ratingError').style.display = 'none';
+    }
+
+    function updateCharCount() {
+        const textarea = document.getElementById('editCommentaire');
+        const charCount = document.getElementById('charCount');
+        if (textarea && charCount) {
+            const count = textarea.value.length;
+            charCount.textContent = count;
+            
+            if (count < 10) {
+                charCount.style.color = 'var(--danger)';
+            } else if (count > 450) {
+                charCount.style.color = 'var(--warning)';
+            } else {
+                charCount.style.color = 'var(--success)';
+            }
+        }
+    }
+
+    function validateEditForm() {
+        let isValid = true;
+        
+        document.querySelectorAll('.error-message').forEach(el => {
+            el.style.display = 'none';
+        });
+
+        if (currentEditRating === 0) {
+            document.getElementById('ratingError').textContent = 'Veuillez donner une note à cette œuvre.';
+            document.getElementById('ratingError').style.display = 'block';
+            isValid = false;
+        }
+
+        const comment = document.getElementById('editCommentaire').value.trim();
+        if (!comment) {
+            document.getElementById('commentError').textContent = 'Le commentaire ne peut pas être vide.';
+            document.getElementById('commentError').style.display = 'block';
+            isValid = false;
+        } else if (comment.length < 10) {
+            document.getElementById('commentError').textContent = 'Votre commentaire doit contenir au moins 10 caractères.';
+            document.getElementById('commentError').style.display = 'block';
+            isValid = false;
+        } else if (comment.length > 500) {
+            document.getElementById('commentError').textContent = 'Votre commentaire est trop long (max 500 caractères).';
+            document.getElementById('commentError').style.display = 'block';
+            isValid = false;
+        }
+
+        return isValid;
+    }
+
+    async function submitEditForm() {
+        if (!validateEditForm()) {
+            return;
+        }
+
+        const submitBtn = document.querySelector('#editModal .btn-primary');
+        const originalText = submitBtn.innerHTML;
+        
+        submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Updating...';
+        submitBtn.disabled = true;
+/* 
+            try {
+                const response = await fetch(`/home/feedback/edit/${selectedFeedbackId}/`, {
+                    method: 'POST',
+                    body: new URLSearchParams({
+                        note: currentEditRating,
+                        commentaire: document.getElementById("editCommentaire").value,
+                    }),
+                });
+
+                if (!response.ok) {
+                    throw new Error(`Server error: ${response}`);
+            
+                } else {
+                    // Optionally, handle success feedback without reload
+                    alert('✅ Feedback updated successfully!');
+                    closeEditModal();
+                }
+
+            } catch (error) {
+                console.error('❌ Error updating feedback:', error);
+                alert('❌ Failed to update feedback. Please try again.');
+            } finally {
+                submitBtn.innerHTML = originalText;
+                submitBtn.disabled = false;
+            } */
+
+            const form = document.getElementById('editFeedbackForm');
+
+            form.method = 'POST';
+            form.action = `/home/feedback/edit/${selectedFeedbackId}/`;
+
+            // Add CSRF token
+            const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+            const csrfInput = document.createElement('input');
+            csrfInput.type = 'hidden';
+            csrfInput.name = 'csrfmiddlewaretoken';
+            csrfInput.value = csrfToken;
+            form.appendChild(csrfInput);
+/* 
+            // Add rating field
+            const ratingInput = document.createElement('input');
+            ratingInput.type = 'hidden';
+            ratingInput.name = 'note';
+            ratingInput.value = rating;
+            form.appendChild(ratingInput);
+
+            // Add comment field
+            const commentInput = document.createElement('input');
+            commentInput.type = 'hidden';
+            commentInput.name = 'commentaire';
+            commentInput.value = comment;
+            form.appendChild(commentInput);
+
+            document.body.appendChild(form); */
+            form.submit();
+    }
+
+    function resetEditForm() {
+        currentEditRating = 0;
+        currentFeedbackId = null;
+        document.getElementById('editNote').value = '';
+        document.getElementById('editCommentaire').value = '';
+        document.getElementById('editFeedbackId').value = '';
+        
+        const stars = document.querySelectorAll('.star-rating-editable i');
+        stars.forEach(star => {
+            star.classList.remove('fas', 'active');
+            star.classList.add('far');
+        });
+        
+        document.getElementById('charCount').textContent = '0';
+        document.getElementById('charCount').style.color = 'var(--dark-gray)';
+        
+        document.querySelectorAll('.error-message').forEach(el => {
+            el.style.display = 'none';
+        });
+    }
+
+    function loadDeletePreview(feedbackId) {
+        const feedbackData = {
+            1: { rating: 5, comment: "Absolutely stunning color palette! The AI has perfectly captured the essence of digital impressionism. The way the colors blend creates such an emotional depth." },
+            2: { rating: 4, comment: "The neural patterns in this piece are fascinating. You can really see how the algorithm has learned to create organic structures. The balance between chaos and order is perfectly executed." },
+            3: { rating: 5, comment: "This piece evokes such strong emotions. The digital brushstrokes feel almost human. I've added it to my personal collection - it's a perfect example of how AI can enhance artistic expression." }
+        };
+
+        const data = feedbackData[feedbackId];
+        if (data) {
+            const previewHtml = `
+                <div class="preview-rating">
+                    <div class="stars">
+                        ${Array.from({length: 5}, (_, i) => 
+                            `<i class="fas fa-star${i < data.rating ? '' : ' transparent'}"></i>`
+                        ).join('')}
+                    </div>
+                    <span>${data.rating}/5 stars</span>
+                </div>
+                <div class="preview-comment">${data.comment}</div>
+            `;
+            document.getElementById('deletePreview').innerHTML = previewHtml;
+        }
+    }
+   
+
+    function confirmDelete() {
+        const deleteBtn = document.querySelector('#deleteModal .btn-danger');
+        const originalText = deleteBtn.innerHTML;
+        
+        deleteBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Deleting...';
+        deleteBtn.disabled = true;
+
+            if (!selectedFeedbackId) return;
+
+            // Create and submit a hidden form dynamically
+            const form = document.createElement("form");
+            form.method = "POST";
+            form.action = `/home/feedback/delete/${selectedFeedbackId}/`;
+
+            // Add CSRF token
+            const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+            const csrfInput = document.createElement("input");
+            csrfInput.type = "hidden";
+            csrfInput.name = "csrfmiddlewaretoken";
+            csrfInput.value = csrfToken;
+            form.appendChild(csrfInput);
+
+            document.body.appendChild(form);
+            form.submit();
+    }
+
+    function updateFeedbackCard(feedbackId, rating, comment) {
+        const card = document.querySelector(`[data-feedback-id="${feedbackId}"]`);
+        if (card) {
+            const stars = card.querySelectorAll('.rating .stars i');
+            stars.forEach((star, index) => {
+                if (index < rating) {
+                    star.classList.add('fas');
+                    star.classList.remove('far');
+                } else {
+                    star.classList.add('far');
+                    star.classList.remove('fas');
+                }
+            });
+
+            const content = card.querySelector('.feedback-content p');
+            if (content) {
+                content.textContent = comment;
+            }
+        }
+    }
+
+    function removeFeedbackCard(feedbackId) {
+        const card = document.querySelector(`[data-feedback-id="${feedbackId}"]`);
+        if (card) {
+            card.style.opacity = '0';
+            card.style.transform = 'translateX(-100px)';
+            setTimeout(() => {
+                card. remove();
+            }, 300);
+        }
+    }
+    </script>
+</body>
+</html> 
